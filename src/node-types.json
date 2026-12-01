@@ -11728,10 +11728,6 @@
             "named": true
           },
           {
-            "type": "null_aware_element",
-            "named": true
-          },
-          {
             "type": "null_aware_index_expression",
             "named": true
           },
@@ -12646,10 +12642,6 @@
           },
           {
             "type": "null_assertion_expression",
-            "named": true
-          },
-          {
-            "type": "null_aware_element",
             "named": true
           },
           {
