@@ -827,14 +827,13 @@ module.exports = grammar({
     null_aware_element: ($) => seq("?", $._expression),
 
     null_aware_pair: ($) =>
-      seq("?", field("key", $._expression), ":", field("value", choice($._expression, $.null_aware_element))),
+      choice(
+        seq("?", field("key", $._expression), ":", optional("?"), field("value", $._expression)),
+        seq(field("key", $._expression), ":", "?", field("value", $._expression)),
+      ),
 
     pair: ($) =>
-      seq(
-        field("key", $._expression),
-        ":",
-        field("value", choice($._expression, $.null_aware_element)),
-      ),
+      seq(field("key", $._expression), ":", field("value", $._expression)),
 
     spread_element: ($) => seq(choice("...", "...?"), field("value", $._expression)),
 
