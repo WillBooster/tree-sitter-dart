@@ -18,19 +18,22 @@ enum TokenType {
   ANNOTATION_ARGUMENTS_START,
   LANGUAGE_VERSION,
   LEGACY_CASE,
+  MODERN_CASE,
   // Unused by grammar rules: enabled during error recovery, and emitted empty at illegal single-line string breaks.
   ERROR_RECOVERY,
 };
 
-void *tree_sitter_dart_external_scanner_create(void) { return ts_calloc(1, sizeof(bool)); }
+enum CaseMode { UNVERSIONED = 0, MODERN = MODERN_CASE, LEGACY = LEGACY_CASE };
+
+void *tree_sitter_dart_external_scanner_create(void) { return ts_calloc(1, sizeof(enum CaseMode)); }
 void tree_sitter_dart_external_scanner_destroy(void *payload) { ts_free(payload); }
 unsigned tree_sitter_dart_external_scanner_serialize(void *payload, char *buffer) {
-  if (!*(bool *)payload) return 0;
-  buffer[0] = 1;
+  if (*(enum CaseMode *)payload == UNVERSIONED) return 0;
+  buffer[0] = (char)*(enum CaseMode *)payload;
   return 1;
 }
 void tree_sitter_dart_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
-  *(bool *)payload = length > 0 && buffer[0];
+  *(enum CaseMode *)payload = length > 0 ? (enum CaseMode)buffer[0] : UNVERSIONED;
 }
 
 static bool scan_templates(TSLexer *lexer, const bool *valid_symbols);
@@ -41,8 +44,8 @@ static inline enum TokenType select_template_symbol(const bool *valid_symbols);
 static inline bool finish_template(TSLexer *lexer, bool has_content);
 static bool scan_annotation_boundary(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_interpolation_start(TSLexer *lexer);
-static bool scan_comment(TSLexer *lexer, const bool *valid_symbols, bool *legacy_cases);
-static bool scan_version(TSLexer *lexer, bool *legacy_cases);
+static bool scan_comment(TSLexer *lexer, const bool *valid_symbols, enum CaseMode *mode);
+static bool scan_version(TSLexer *lexer, enum CaseMode *mode);
 static int scan_version_component(TSLexer *lexer);
 static void skip_spaces(TSLexer *lexer);
 static bool scan_instantiation_close(TSLexer *lexer);
@@ -55,10 +58,10 @@ static inline void advance(TSLexer *lexer);
 
 bool tree_sitter_dart_external_scanner_scan(void *payload, TSLexer *lexer,
                                                   const bool *valid_symbols) {
-  bool *legacy_cases = payload;
+  enum CaseMode *mode = payload;
   const bool recovering = valid_symbols[ERROR_RECOVERY];
-  if (*legacy_cases && valid_symbols[LEGACY_CASE] && !recovering) {
-    lexer->result_symbol = LEGACY_CASE;
+  if (*mode != UNVERSIONED && !recovering && valid_symbols[*mode]) {
+    lexer->result_symbol = *mode;
     return true;
   }
   if (valid_symbols[INTERPOLATION_START] && !recovering && lexer->lookahead == '$') {
@@ -88,7 +91,7 @@ bool tree_sitter_dart_external_scanner_scan(void *payload, TSLexer *lexer,
   }
 
   if (lexer->lookahead == '/') {
-    return scan_comment(lexer, valid_symbols, legacy_cases);
+    return scan_comment(lexer, valid_symbols, mode);
   }
   return false;
 }
@@ -168,9 +171,9 @@ static bool scan_annotation_boundary(TSLexer *lexer, const bool *valid_symbols) 
   return true;
 }
 
-static bool scan_comment(TSLexer *lexer, const bool *valid_symbols, bool *legacy_cases) {
+static bool scan_comment(TSLexer *lexer, const bool *valid_symbols, enum CaseMode *mode) {
   advance(lexer);
-  if (lexer->lookahead == '/' && valid_symbols[LANGUAGE_VERSION] && !valid_symbols[ERROR_RECOVERY]) return scan_version(lexer, legacy_cases);
+  if (lexer->lookahead == '/' && valid_symbols[LANGUAGE_VERSION] && !valid_symbols[ERROR_RECOVERY]) return scan_version(lexer, mode);
   if (lexer->lookahead != '*') return false;
   advance(lexer);
   lexer->result_symbol = lexer->lookahead == '*' ? DOCUMENTATION_BLOCK_COMMENT : BLOCK_COMMENT;
@@ -178,7 +181,7 @@ static bool scan_comment(TSLexer *lexer, const bool *valid_symbols, bool *legacy
   return scan_block_comment_body(lexer);
 }
 
-static bool scan_version(TSLexer *lexer, bool *legacy_cases) {
+static bool scan_version(TSLexer *lexer, enum CaseMode *mode) {
   advance(lexer);
   skip_spaces(lexer);
   for (const char *p = "@dart"; *p; p++) {
@@ -195,7 +198,7 @@ static bool scan_version(TSLexer *lexer, bool *legacy_cases) {
   if (scan_version_component(lexer) < 0) return false;
   skip_spaces(lexer);
   if (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !at_eof(lexer)) return false;
-  *legacy_cases = major == 2;
+  *mode = major == 2 ? LEGACY : MODERN;
   lexer->result_symbol = LANGUAGE_VERSION;
   return true;
 }

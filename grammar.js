@@ -99,6 +99,7 @@ module.exports = grammar({
     $._annotation_arguments_start,
     $._language_version,
     $._legacy_case,
+    $._modern_case,
     $.__error_recovery,
   ],
 
@@ -1553,7 +1554,17 @@ module.exports = grammar({
       seq(
         repeat($.label),
         "case",
-        choice($._guarded_pattern, seq($._legacy_case, $._expression)),
+        choice(
+          seq($._legacy_case, $._expression),
+          seq($._modern_case, $._guarded_pattern),
+          $._guarded_pattern,
+          $.additive_expression,
+          $.multiplicative_expression,
+          $.shift_expression,
+          $.bitwise_and_expression,
+          $.bitwise_xor_expression,
+          $.bitwise_or_expression,
+        ),
         ":",
         repeat($._statement),
       ),
@@ -2292,11 +2303,11 @@ module.exports = grammar({
 
     _parenthesized_pattern: ($) => seq("(", $._pattern, ")"),
 
-    list_pattern: ($) => listPattern($, $._pattern, $.rest_pattern),
+    list_pattern: ($) => prec.dynamic(1, listPattern($, $._pattern, $.rest_pattern)),
 
     rest_pattern: ($) => restPattern($._pattern),
 
-    map_pattern: ($) => mapPattern($, $._pattern, $.rest_pattern),
+    map_pattern: ($) => prec.dynamic(1, mapPattern($, $._pattern, $.rest_pattern)),
 
     record_pattern: ($) => recordPattern($._pattern_field),
 

@@ -517,3 +517,51 @@ void f(Object v) {
                 (constant_pattern
                   (decimal_integer_literal)))
               (break_statement))))))))
+
+================================================================================
+Switch with a package-supplied language version
+================================================================================
+
+//	@dart = 2.19
+void f(v) {
+  switch (v) {
+    case 1 + 2 * 3: break;
+    case <int>[1, 2]: break;
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (function_declaration
+    (function_signature
+      (type
+        (void_type))
+      (identifier)
+      (formal_parameter_list
+        (formal_parameter
+          (identifier))))
+    (function_body
+      (block
+        (switch_statement
+          (parenthesized_expression
+            (identifier))
+          (switch_block
+            (switch_statement_case
+              (additive_expression
+                (decimal_integer_literal)
+                (multiplicative_expression
+                  (decimal_integer_literal)
+                  (decimal_integer_literal)))
+              (break_statement))
+            (switch_statement_case
+              (list_pattern
+                (type_arguments
+                  (type
+                    (type_identifier)))
+                (constant_pattern
+                  (decimal_integer_literal))
+                (constant_pattern
+                  (decimal_integer_literal)))
+              (break_statement))))))))
