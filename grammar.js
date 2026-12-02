@@ -97,6 +97,8 @@ module.exports = grammar({
     $._annotation_dot,
     $._annotation_type_arguments,
     $._annotation_arguments_start,
+    $._use_legacy_cases,
+    $._legacy_case,
     $.__error_recovery,
   ],
 
@@ -282,12 +284,20 @@ module.exports = grammar({
     source_file: ($) =>
       seq(
         optional($.script_tag),
+        optional(choice(
+          seq(alias($._legacy_language_version, $.comment), $._use_legacy_cases),
+          alias($._language_version, $.comment),
+        )),
         optional($.library_name),
         repeat($.import_or_export),
         repeat($.part_directive),
         repeat($.part_of_directive),
         repeat($._top_level_definition),
       ),
+
+    _legacy_language_version: (_) => token(prec(1, languageVersionComment(/0*2/))),
+
+    _language_version: (_) => token(languageVersionComment(/[0-9]+/)),
 
     _top_level_definition: ($) =>
       choice(
@@ -1550,7 +1560,7 @@ module.exports = grammar({
       seq(
         repeat($.label),
         "case",
-        $._guarded_pattern,
+        choice($._guarded_pattern, seq($._legacy_case, $._expression)),
         ":",
         repeat($._statement),
       ),
@@ -2429,6 +2439,10 @@ module.exports = grammar({
       ),
   },
 });
+
+function languageVersionComment(major) {
+  return seq(/\/\/[ \t]*@dart[ \t]*=[ \t]*/, major, /\.[0-9]+[ \t]*[\r\n]/);
+}
 
 function escapeSequence(anyChar) {
   return token.immediate(seq("\\", choice(

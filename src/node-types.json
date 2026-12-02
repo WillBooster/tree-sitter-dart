@@ -14978,6 +14978,10 @@
           "named": true
         },
         {
+          "type": "comment",
+          "named": true
+        },
+        {
           "type": "external_function_declaration",
           "named": true
         },

@@ -425,3 +425,93 @@ void main() {
             function: (identifier)
             arguments: (arguments)))
         (empty_statement)))))
+
+================================================================================
+Dart 2 switch labels use constant expressions
+================================================================================
+
+/* license */
+// @dart = 2.19
+void f(int v) {
+  switch (v) {
+    case A.x + B.y * 2: break;
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment
+    (block_comment))
+  (comment)
+  (function_declaration
+    (function_signature
+      (type
+        (void_type))
+      (identifier)
+      (formal_parameter_list
+        (formal_parameter
+          (type
+            (type_identifier))
+          (identifier))))
+    (function_body
+      (block
+        (switch_statement
+          (parenthesized_expression
+            (identifier))
+          (switch_block
+            (switch_statement_case
+              (additive_expression
+                (member_expression
+                  (identifier)
+                  (identifier))
+                (multiplicative_expression
+                  (member_expression
+                    (identifier)
+                    (identifier))
+                  (decimal_integer_literal)))
+              (break_statement))))))))
+
+================================================================================
+Dart 3 switch labels retain typed list patterns
+================================================================================
+
+// @dart = 3.0
+// @dart = 2.19
+void f(Object v) {
+  switch (v) {
+    case <int>[1, 2]: break;
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (comment)
+  (function_declaration
+    (function_signature
+      (type
+        (void_type))
+      (identifier)
+      (formal_parameter_list
+        (formal_parameter
+          (type
+            (type_identifier))
+          (identifier))))
+    (function_body
+      (block
+        (switch_statement
+          (parenthesized_expression
+            (identifier))
+          (switch_block
+            (switch_statement_case
+              (list_pattern
+                (type_arguments
+                  (type
+                    (type_identifier)))
+                (constant_pattern
+                  (decimal_integer_literal))
+                (constant_pattern
+                  (decimal_integer_literal)))
+              (break_statement))))))))

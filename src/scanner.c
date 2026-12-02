@@ -1,4 +1,5 @@
 #include "tree_sitter/parser.h"
+#include "tree_sitter/alloc.h"
 
 enum TokenType {
   TEMPLATE_CHARS_SINGLE,
@@ -15,15 +16,24 @@ enum TokenType {
   ANNOTATION_DOT,
   ANNOTATION_TYPE_ARGUMENTS,
   ANNOTATION_ARGUMENTS_START,
+  USE_LEGACY_CASES,
+  LEGACY_CASE,
   // Unused by grammar rules: enabled during error recovery, and emitted empty at illegal single-line string breaks.
   ERROR_RECOVERY,
 };
 
-void *tree_sitter_dart_external_scanner_create(void) { return NULL; }
-void tree_sitter_dart_external_scanner_destroy(void *p) { (void)p; }
-unsigned tree_sitter_dart_external_scanner_serialize(void *p, char *buffer) { (void)p; (void)buffer; return 0; }
-void tree_sitter_dart_external_scanner_deserialize(void *p, const char *b, unsigned n) { (void)p; (void)b; (void)n; }
+void *tree_sitter_dart_external_scanner_create(void) { return ts_calloc(1, sizeof(bool)); }
+void tree_sitter_dart_external_scanner_destroy(void *payload) { ts_free(payload); }
+unsigned tree_sitter_dart_external_scanner_serialize(void *payload, char *buffer) {
+  if (!*(bool *)payload) return 0;
+  buffer[0] = 1;
+  return 1;
+}
+void tree_sitter_dart_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
+  *(bool *)payload = length > 0 && buffer[0];
+}
 
+static bool scan_case_mode(bool *legacy_cases, TSLexer *lexer, const bool *valid_symbols);
 static bool scan_templates(TSLexer *lexer, const bool *valid_symbols);
 static inline int step_template_char(TSLexer *lexer, int32_t quote, bool is_raw, bool single_line, bool recovery,
                                      bool has_content);
@@ -43,7 +53,7 @@ static inline void advance(TSLexer *lexer);
 
 bool tree_sitter_dart_external_scanner_scan(void *payload, TSLexer *lexer,
                                                   const bool *valid_symbols) {
-  (void)payload;
+  if (!valid_symbols[ERROR_RECOVERY] && scan_case_mode(payload, lexer, valid_symbols)) return true;
   if (valid_symbols[INTERPOLATION_START] && !valid_symbols[ERROR_RECOVERY] && lexer->lookahead == '$') {
     return scan_interpolation_start(lexer);
   }
@@ -74,6 +84,17 @@ bool tree_sitter_dart_external_scanner_scan(void *payload, TSLexer *lexer,
     return scan_multiline_comments(lexer);
   }
   return false;
+}
+
+static bool scan_case_mode(bool *legacy_cases, TSLexer *lexer, const bool *valid_symbols) {
+  if (valid_symbols[USE_LEGACY_CASES]) {
+    *legacy_cases = true;
+    lexer->result_symbol = USE_LEGACY_CASES;
+    return true;
+  }
+  if (!*legacy_cases || !valid_symbols[LEGACY_CASE]) return false;
+  lexer->result_symbol = LEGACY_CASE;
+  return true;
 }
 
 static bool scan_interpolation_start(TSLexer *lexer) {
