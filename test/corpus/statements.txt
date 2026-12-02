@@ -476,6 +476,7 @@ void f(int v) {
 Dart 3 switch labels retain typed list patterns
 ================================================================================
 
+//	@dart = 2.19
 // @dart = 3.0
 // @dart = 2.19
 void f(Object v) {
@@ -487,6 +488,7 @@ void f(Object v) {
 --------------------------------------------------------------------------------
 
 (source_file
+  (comment)
   (comment)
   (comment)
   (function_declaration

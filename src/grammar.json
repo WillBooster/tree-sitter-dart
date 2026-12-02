@@ -22,36 +22,13 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_legacy_language_version"
-                      },
-                      "named": true,
-                      "value": "comment"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "_use_legacy_cases"
-                    }
-                  ]
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_language_version"
-                  },
-                  "named": true,
-                  "value": "comment"
-                }
-              ]
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_language_version"
+              },
+              "named": true,
+              "value": "comment"
             },
             {
               "type": "BLANK"
@@ -99,50 +76,6 @@
           }
         }
       ]
-    },
-    "_legacy_language_version": {
-      "type": "TOKEN",
-      "content": {
-        "type": "PREC",
-        "value": 1,
-        "content": {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "PATTERN",
-              "value": "\\/\\/[ \\t]*@dart[ \\t]*=[ \\t]*"
-            },
-            {
-              "type": "PATTERN",
-              "value": "0*2"
-            },
-            {
-              "type": "PATTERN",
-              "value": "\\.[0-9]+[ \\t]*[\\r\\n]"
-            }
-          ]
-        }
-      }
-    },
-    "_language_version": {
-      "type": "TOKEN",
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "PATTERN",
-            "value": "\\/\\/[ \\t]*@dart[ \\t]*=[ \\t]*"
-          },
-          {
-            "type": "PATTERN",
-            "value": "[0-9]+"
-          },
-          {
-            "type": "PATTERN",
-            "value": "\\.[0-9]+[ \\t]*[\\r\\n]"
-          }
-        ]
-      }
     },
     "_top_level_definition": {
       "type": "CHOICE",
@@ -15730,7 +15663,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_use_legacy_cases"
+      "name": "_language_version"
     },
     {
       "type": "SYMBOL",
