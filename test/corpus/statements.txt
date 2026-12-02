@@ -525,7 +525,8 @@ Switch with a package-supplied language version
 //	@dart = 2.19
 void f(v) {
   switch (v) {
-    case 1 + 2 * 3: break;
+    case (true ? 1 + 2 * 3 : 0) ?? 7: break;
+    case Widget(child: Widget()): break;
     case <int>[1, 2]: break;
   }
 }
@@ -549,11 +550,25 @@ void f(v) {
             (identifier))
           (switch_block
             (switch_statement_case
-              (additive_expression
-                (decimal_integer_literal)
-                (multiplicative_expression
-                  (decimal_integer_literal)
-                  (decimal_integer_literal)))
+              (if_null_expression
+                (parenthesized_expression
+                  (conditional_expression
+                    (true)
+                    (additive_expression
+                      (decimal_integer_literal)
+                      (multiplicative_expression
+                        (decimal_integer_literal)
+                        (decimal_integer_literal)))
+                    (decimal_integer_literal)))
+                (decimal_integer_literal))
+              (break_statement))
+            (switch_statement_case
+              (object_pattern
+                (type_identifier)
+                (label
+                  (identifier))
+                (object_pattern
+                  (type_identifier)))
               (break_statement))
             (switch_statement_case
               (list_pattern

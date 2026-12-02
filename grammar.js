@@ -1557,17 +1557,14 @@ module.exports = grammar({
         choice(
           seq($._legacy_case, $._expression),
           seq($._modern_case, $._guarded_pattern),
-          $._guarded_pattern,
-          $.additive_expression,
-          $.multiplicative_expression,
-          $.shift_expression,
-          $.bitwise_and_expression,
-          $.bitwise_xor_expression,
-          $.bitwise_or_expression,
+          $._unversioned_case_pattern,
+          $._expression,
         ),
         ":",
         repeat($._statement),
       ),
+
+    _unversioned_case_pattern: ($) => prec.dynamic(1, $._guarded_pattern),
 
     switch_statement_default: ($) =>
       seq(repeat($.label), "default", ":", repeat($._statement)),
@@ -2313,7 +2310,7 @@ module.exports = grammar({
 
     _pattern_field: ($) => patternField($, $._pattern),
 
-    object_pattern: ($) => objectPattern($, $._pattern_field),
+    object_pattern: ($) => prec.dynamic(1, objectPattern($, $._pattern_field)),
 
     pattern_variable_declaration: ($) =>
       seq(
