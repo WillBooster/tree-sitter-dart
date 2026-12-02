@@ -97,6 +97,9 @@ module.exports = grammar({
     $._annotation_dot,
     $._annotation_type_arguments,
     $._annotation_arguments_start,
+    $._language_version,
+    $._legacy_case,
+    $._modern_case,
     $.__error_recovery,
   ],
 
@@ -282,6 +285,7 @@ module.exports = grammar({
     source_file: ($) =>
       seq(
         optional($.script_tag),
+        optional(alias($._language_version, $.comment)),
         optional($.library_name),
         repeat($.import_or_export),
         repeat($.part_directive),
@@ -1550,10 +1554,17 @@ module.exports = grammar({
       seq(
         repeat($.label),
         "case",
-        $._guarded_pattern,
+        choice(
+          seq($._legacy_case, $._expression),
+          seq($._modern_case, $._guarded_pattern),
+          $._unversioned_case_pattern,
+          $._expression,
+        ),
         ":",
         repeat($._statement),
       ),
+
+    _unversioned_case_pattern: ($) => prec.dynamic(1, $._guarded_pattern),
 
     switch_statement_default: ($) =>
       seq(repeat($.label), "default", ":", repeat($._statement)),
@@ -2289,17 +2300,17 @@ module.exports = grammar({
 
     _parenthesized_pattern: ($) => seq("(", $._pattern, ")"),
 
-    list_pattern: ($) => listPattern($, $._pattern, $.rest_pattern),
+    list_pattern: ($) => prec.dynamic(1, listPattern($, $._pattern, $.rest_pattern)),
 
     rest_pattern: ($) => restPattern($._pattern),
 
-    map_pattern: ($) => mapPattern($, $._pattern, $.rest_pattern),
+    map_pattern: ($) => prec.dynamic(1, mapPattern($, $._pattern, $.rest_pattern)),
 
     record_pattern: ($) => recordPattern($._pattern_field),
 
     _pattern_field: ($) => patternField($, $._pattern),
 
-    object_pattern: ($) => objectPattern($, $._pattern_field),
+    object_pattern: ($) => prec.dynamic(1, objectPattern($, $._pattern_field)),
 
     pattern_variable_declaration: ($) =>
       seq(
