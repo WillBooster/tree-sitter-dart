@@ -14876,6 +14876,14 @@
           "value": "typedef"
         },
         {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "STRING",
+            "value": "await"
+          }
+        },
+        {
           "type": "STRING",
           "value": "hide"
         },
