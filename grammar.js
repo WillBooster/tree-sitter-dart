@@ -2420,7 +2420,7 @@ module.exports = grammar({
         "operator", "part", "required", "set", "show",
         "static", "typedef",
         // Category 3: context keywords
-        "hide", "native", "on", "sealed", "when", "base", "inline", "type", "augment",
+        prec(-1, "await"), "hide", "native", "on", "sealed", "when", "base", "inline", "type", "augment",
       ),
 
     identifier: ($) => choice($._name, prec.dynamic(-1, $._built_in_identifier)),
