@@ -43,6 +43,12 @@ new major versions.
 
 The npm package ships `tree-sitter-dart.wasm` for
 [@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.3.0 through 27.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers.
+Install the grammar and its runtime together:
+
+```sh
+npm install @willbooster/tree-sitter-dart @willbooster/web-tree-sitter@^27
+```
+
 In Node.js and Bun, load the grammar from its path:
 
 ```js
