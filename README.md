@@ -46,7 +46,7 @@ The npm package ships `tree-sitter-dart.wasm` for
 Install the grammar and its runtime together:
 
 ```sh
-npm install @willbooster/tree-sitter-dart @willbooster/web-tree-sitter@^27
+npm install @willbooster/tree-sitter-dart @willbooster/web-tree-sitter@^28
 ```
 
 In Node.js and Bun, load the grammar from its path:
