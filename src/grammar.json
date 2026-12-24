@@ -22,23 +22,6 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_language_version"
-              },
-              "named": true,
-              "value": "comment"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
               "type": "SYMBOL",
               "name": "library_name"
             },
@@ -7539,43 +7522,8 @@
           "value": "case"
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_legacy_case"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "_expression"
-                }
-              ]
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_modern_case"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "_guarded_pattern"
-                }
-              ]
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_unversioned_case_pattern"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "_expression"
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "_guarded_pattern"
         },
         {
           "type": "STRING",
@@ -7589,14 +7537,6 @@
           }
         }
       ]
-    },
-    "_unversioned_case_pattern": {
-      "type": "PREC_DYNAMIC",
-      "value": 1,
-      "content": {
-        "type": "SYMBOL",
-        "name": "_guarded_pattern"
-      }
     },
     "switch_statement_default": {
       "type": "SEQ",
@@ -15203,18 +15143,6 @@
     {
       "type": "SYMBOL",
       "name": "_annotation_arguments_start"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_language_version"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_legacy_case"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_modern_case"
     },
     {
       "type": "SYMBOL",

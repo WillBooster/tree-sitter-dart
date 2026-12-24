@@ -96,9 +96,6 @@ module.exports = grammar({
     $._annotation_dot,
     $._annotation_type_arguments,
     $._annotation_arguments_start,
-    $._language_version,
-    $._legacy_case,
-    $._modern_case,
     $.__error_recovery,
   ],
 
@@ -271,7 +268,6 @@ module.exports = grammar({
     source_file: ($) =>
       seq(
         optional($.script_tag),
-        optional(alias($._language_version, $.comment)),
         optional($.library_name),
         repeat($.import_or_export),
         repeat($.part_directive),
@@ -1524,17 +1520,10 @@ module.exports = grammar({
       seq(
         repeat($.label),
         "case",
-        choice(
-          seq($._legacy_case, $._expression),
-          seq($._modern_case, $._guarded_pattern),
-          $._unversioned_case_pattern,
-          $._expression,
-        ),
+        $._guarded_pattern,
         ":",
         repeat($._statement),
       ),
-
-    _unversioned_case_pattern: ($) => prec.dynamic(1, $._guarded_pattern),
 
     switch_statement_default: ($) =>
       seq(repeat($.label), "default", ":", repeat($._statement)),
