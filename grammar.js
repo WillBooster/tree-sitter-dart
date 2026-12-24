@@ -88,8 +88,7 @@ module.exports = grammar({
     $.template_chars_single_single,
     $.template_chars_double_single,
     $.template_chars_raw_slash,
-    $.block_comment,
-    $.documentation_block_comment,
+    $._block_comment,
     $.annotation_open_paren,
     $._interpolation_start,
     $._instantiation_close,
@@ -2367,14 +2366,7 @@ module.exports = grammar({
     // ========================================================================
 
     comment: ($) =>
-      choice(
-        // Block comments (via external scanner)
-        $.block_comment,
-        $.documentation_block_comment,
-        // Single-line comments
-        seq("//", /([^/\r\n][^\r\n]*)?/),
-        seq("///", /[^\r\n]*/),
-      ),
+      choice($._block_comment, token(seq("//", /[^\r\n]*/))),
   },
 });
 

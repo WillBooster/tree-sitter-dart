@@ -8,7 +8,6 @@ enum TokenType {
   TEMPLATE_CHARS_DOUBLE_SINGLE,
   TEMPLATE_CHARS_RAW_SLASH,
   BLOCK_COMMENT,
-  DOCUMENTATION_BLOCK_COMMENT,
   ANNOTATION_OPEN_PAREN,
   INTERPOLATION_START,
   INSTANTIATION_CLOSE,
@@ -176,7 +175,7 @@ static bool scan_comment(TSLexer *lexer, const bool *valid_symbols, enum CaseMod
   if (lexer->lookahead == '/' && valid_symbols[LANGUAGE_VERSION] && !valid_symbols[ERROR_RECOVERY]) return scan_version(lexer, mode);
   if (lexer->lookahead != '*') return false;
   advance(lexer);
-  lexer->result_symbol = lexer->lookahead == '*' ? DOCUMENTATION_BLOCK_COMMENT : BLOCK_COMMENT;
+  lexer->result_symbol = BLOCK_COMMENT;
 
   return scan_block_comment_body(lexer);
 }
