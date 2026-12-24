@@ -4647,7 +4647,7 @@
       },
       "class": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "type",
@@ -4734,7 +4734,7 @@
     },
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "annotation",
@@ -9201,18 +9201,7 @@
   {
     "type": "library_name",
     "named": true,
-    "fields": {
-      "uri": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "uri",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
       "multiple": true,
       "required": false,
@@ -16767,16 +16756,6 @@
             "named": true
           }
         ]
-      },
-      "variance": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "variance_modifier",
-            "named": true
-          }
-        ]
       }
     },
     "children": {
@@ -17143,11 +17122,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "variance_modifier",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "while_statement",
@@ -17746,10 +17720,6 @@
     "named": false
   },
   {
-    "type": "augment",
-    "named": false
-  },
-  {
     "type": "await",
     "named": false
   },
@@ -17898,14 +17868,6 @@
     "named": false
   },
   {
-    "type": "inline",
-    "named": false
-  },
-  {
-    "type": "inout",
-    "named": false
-  },
-  {
     "type": "interface",
     "named": false
   },
@@ -17947,10 +17909,6 @@
   },
   {
     "type": "operator",
-    "named": false
-  },
-  {
-    "type": "out",
     "named": false
   },
   {

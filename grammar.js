@@ -222,20 +222,7 @@ module.exports = grammar({
     [$._type_name, $._function_formal_parameter],
     [$._type_name, $.constant_pattern],
     [$._type_name, $._simple_formal_parameter],
-    [$.function_declaration, $.getter_declaration, $.setter_declaration,
-     $.external_function_declaration, $.external_getter_declaration, $.external_setter_declaration,
-     $.top_level_variable_declaration, $._built_in_identifier],
-    [$.function_declaration, $.getter_declaration, $.setter_declaration,
-     $.external_function_declaration, $.external_getter_declaration, $.external_setter_declaration,
-     $.top_level_variable_declaration, $.external_variable_declaration, $._built_in_identifier],
-    [$.class_declaration, $.function_declaration, $.getter_declaration, $.setter_declaration,
-     $.external_function_declaration, $.external_getter_declaration, $.external_setter_declaration,
-     $.top_level_variable_declaration, $._built_in_identifier],
-    [$.class_declaration, $.mixin_declaration, $.function_declaration, $.getter_declaration, $.setter_declaration,
-     $.external_function_declaration, $.external_getter_declaration, $.external_setter_declaration,
-     $.top_level_variable_declaration, $._built_in_identifier],
     [$.top_level_variable_declaration, $._built_in_identifier],
-    [$.class_member, $.method_declaration, $._built_in_identifier],
     [$.type_alias, $._built_in_identifier],
     [$.function_signature, $.getter_signature, $._var_or_type],
     [$.function_signature, $.setter_signature, $._var_or_type],
@@ -313,20 +300,11 @@ module.exports = grammar({
     script_tag: (_) => seq("#!", /[^\n\r]*/),
 
     library_name: ($) =>
-      choice(
-        seq(
-          optional($._metadata),
-          "library",
-          optional($.dotted_identifier_list),
-          ";",
-        ),
-        seq(
-          optional($._metadata),
-          "library",
-          "augment",
-          field("uri", $.uri),
-          ";",
-        ),
+      seq(
+        optional($._metadata),
+        "library",
+        optional($.dotted_identifier_list),
+        ";",
       ),
 
     import_or_export: ($) =>
@@ -549,16 +527,9 @@ module.exports = grammar({
     type_parameter: ($) =>
       seq(
         optional($._metadata),
-        optional(field("variance", $.variance_modifier)),
-        field("name", choice(
-          alias($.identifier, $.type_identifier),
-          alias("out", $.type_identifier),
-          alias("inout", $.type_identifier),
-        )),
+        field("name", alias($.identifier, $.type_identifier)),
         optional(seq("extends", field("bound", $._type_not_void))),
       ),
-
-    variance_modifier: (_) => choice("in", "out", "inout"),
 
     record_type: ($) =>
       choice(
@@ -1864,7 +1835,6 @@ module.exports = grammar({
       choice(
         seq(
           optional($._metadata),
-          optional("augment"),
           choice($._class_modifiers, $._mixin_class_modifiers),
           primaryConstructorHeader($, field("type_parameters", $.type_parameters)),
           optional(field("superclass", $.superclass)),
@@ -1884,7 +1854,7 @@ module.exports = grammar({
           "sealed",
           seq(
             optional("abstract"),
-            optional(choice("base", "interface", "final", "inline")),
+            optional(choice("base", "interface", "final")),
           ),
         ),
         "class",
@@ -1970,14 +1940,13 @@ module.exports = grammar({
 
     class_member: ($) =>
       choice(
-        seq(optional($._metadata), optional("augment"), $.declaration, ";"),
+        seq(optional($._metadata), $.declaration, ";"),
         $.method_declaration,
       ),
 
     method_declaration: ($) =>
       seq(
         optional($._metadata),
-        optional("augment"),
         field("signature", $.method_signature),
         field("body", $.function_body),
       ),
@@ -2009,7 +1978,6 @@ module.exports = grammar({
     mixin_declaration: ($) =>
       seq(
         optional($._metadata),
-        optional("augment"),
         optional("base"),
         "mixin",
         field("name", $.identifier),
@@ -2022,24 +1990,14 @@ module.exports = grammar({
     // --- Extensions ---
 
     extension_declaration: ($) =>
-      choice(
-        seq(
-          optional($._metadata),
-          "extension",
-          optional(field("name", $.identifier)),
-          optional(field("type_parameters", $.type_parameters)),
-          "on",
-          field("class", $.type),
-          choice(field("body", $.extension_body), ";"),
-        ),
-        seq(
-          optional($._metadata),
-          "augment",
-          "extension",
-          field("name", $.identifier),
-          optional(field("type_parameters", $.type_parameters)),
-          field("body", $.extension_body),
-        ),
+      seq(
+        optional($._metadata),
+        "extension",
+        optional(field("name", $.identifier)),
+        optional(field("type_parameters", $.type_parameters)),
+        "on",
+        field("class", $.type),
+        choice(field("body", $.extension_body), ";"),
       ),
 
     extension_body: ($) =>
@@ -2052,25 +2010,13 @@ module.exports = grammar({
     // --- Extension types (Dart 3.3) ---
 
     extension_type_declaration: ($) =>
-      choice(
-        seq(
-          optional($._metadata),
-          "extension",
-          "type",
-          primaryConstructorHeader($, field("type_parameters", $.type_parameters), true),
-          optional(field("interfaces", $.interfaces)),
-          choice(field("body", $.class_body), ";"),
-        ),
-        seq(
-          optional($._metadata),
-          "augment",
-          "extension",
-          "type",
-          field("name", $.identifier),
-          optional(field("type_parameters", $.type_parameters)),
-          optional(field("interfaces", $.interfaces)),
-          field("body", $.class_body),
-        ),
+      seq(
+        optional($._metadata),
+        "extension",
+        "type",
+        primaryConstructorHeader($, field("type_parameters", $.type_parameters), true),
+        optional(field("interfaces", $.interfaces)),
+        choice(field("body", $.class_body), ";"),
       ),
 
     // --- Enums (enhanced, Dart 2.17) ---
@@ -2078,7 +2024,6 @@ module.exports = grammar({
     enum_declaration: ($) =>
       seq(
         optional($._metadata),
-        optional("augment"),
         "enum",
         primaryConstructorHeader($, $.type_parameters),
         optional($.mixins),
@@ -2142,7 +2087,6 @@ module.exports = grammar({
     function_declaration: ($) =>
       seq(
         optional($._metadata),
-        optional("augment"),
         field("signature", $.function_signature),
         field("body", $.function_body),
       ),
@@ -2150,7 +2094,6 @@ module.exports = grammar({
     getter_declaration: ($) =>
       seq(
         optional($._metadata),
-        optional("augment"),
         field("signature", $.getter_signature),
         field("body", $.function_body),
       ),
@@ -2158,7 +2101,6 @@ module.exports = grammar({
     setter_declaration: ($) =>
       seq(
         optional($._metadata),
-        optional("augment"),
         field("signature", $.setter_signature),
         field("body", $.function_body),
       ),
@@ -2169,7 +2111,6 @@ module.exports = grammar({
     external_function_declaration: ($) =>
       seq(
         optional($._metadata),
-        optional("augment"),
         optional(field("modifier", $.external)),
         field("signature", $.function_signature),
         ";",
@@ -2178,7 +2119,6 @@ module.exports = grammar({
     external_getter_declaration: ($) =>
       seq(
         optional($._metadata),
-        optional("augment"),
         optional(field("modifier", $.external)),
         field("signature", $.getter_signature),
         ";",
@@ -2187,7 +2127,6 @@ module.exports = grammar({
     external_setter_declaration: ($) =>
       seq(
         optional($._metadata),
-        optional("augment"),
         optional(field("modifier", $.external)),
         field("signature", $.setter_signature),
         ";",
@@ -2196,7 +2135,6 @@ module.exports = grammar({
     external_variable_declaration: ($) =>
       seq(
         optional($._metadata),
-        optional("augment"),
         field("modifier", $.external),
         finalVarOrType(field("type", $.type)),
         $.identifier_list,
@@ -2206,7 +2144,6 @@ module.exports = grammar({
     top_level_variable_declaration: ($) =>
       seq(
         optional($._metadata),
-        optional("augment"),
         choice(
           seq(
             field("modifier", choice("final", "const")),
@@ -2420,7 +2357,7 @@ module.exports = grammar({
         "operator", "part", "required", "set", "show",
         "static", "typedef",
         // Category 3: context keywords
-        prec(-1, "await"), "hide", "native", "on", "sealed", "when", "base", "inline", "type", "augment",
+        prec(-1, "await"), "hide", "native", "on", "sealed", "when", "base", "type",
       ),
 
     identifier: ($) => choice($._name, prec.dynamic(-1, $._built_in_identifier)),
