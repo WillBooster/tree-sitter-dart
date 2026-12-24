@@ -88,7 +88,7 @@ module.exports = grammar({
     $.template_chars_single_single,
     $.template_chars_double_single,
     $.template_chars_raw_slash,
-    $._block_comment,
+    $.comment,
     $.annotation_open_paren,
     $._interpolation_start,
     $._instantiation_close,
@@ -2360,13 +2360,6 @@ module.exports = grammar({
       ),
 
     identifier: ($) => choice($._name, prec.dynamic(-1, $._built_in_identifier)),
-
-    // ========================================================================
-    // Comments
-    // ========================================================================
-
-    comment: ($) =>
-      choice($._block_comment, token(seq("//", /[^\r\n]*/))),
   },
 });
 

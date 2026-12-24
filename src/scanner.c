@@ -7,7 +7,7 @@ enum TokenType {
   TEMPLATE_CHARS_SINGLE_SINGLE,
   TEMPLATE_CHARS_DOUBLE_SINGLE,
   TEMPLATE_CHARS_RAW_SLASH,
-  BLOCK_COMMENT,
+  COMMENT,
   ANNOTATION_OPEN_PAREN,
   INTERPOLATION_START,
   INSTANTIATION_CLOSE,
@@ -66,8 +66,9 @@ bool tree_sitter_dart_external_scanner_scan(void *payload, TSLexer *lexer,
   if (valid_symbols[INTERPOLATION_START] && !recovering && lexer->lookahead == '$') {
     return scan_interpolation_start(lexer);
   }
-  if (valid_symbols[TEMPLATE_CHARS_DOUBLE] || valid_symbols[TEMPLATE_CHARS_SINGLE] ||
-      valid_symbols[TEMPLATE_CHARS_DOUBLE_SINGLE] || valid_symbols[TEMPLATE_CHARS_SINGLE_SINGLE]) {
+  if (!(recovering && lexer->lookahead == '/') &&
+      (valid_symbols[TEMPLATE_CHARS_DOUBLE] || valid_symbols[TEMPLATE_CHARS_SINGLE] ||
+       valid_symbols[TEMPLATE_CHARS_DOUBLE_SINGLE] || valid_symbols[TEMPLATE_CHARS_SINGLE_SINGLE])) {
     return scan_templates(lexer, valid_symbols);
   }
 
@@ -172,10 +173,14 @@ static bool scan_annotation_boundary(TSLexer *lexer, const bool *valid_symbols) 
 
 static bool scan_comment(TSLexer *lexer, const bool *valid_symbols, enum CaseMode *mode) {
   advance(lexer);
-  if (lexer->lookahead == '/' && valid_symbols[LANGUAGE_VERSION] && !valid_symbols[ERROR_RECOVERY]) return scan_version(lexer, mode);
+  lexer->result_symbol = COMMENT;
+  if (lexer->lookahead == '/') {
+    if (valid_symbols[LANGUAGE_VERSION] && !valid_symbols[ERROR_RECOVERY] && scan_version(lexer, mode)) return true;
+    while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !at_eof(lexer)) advance(lexer);
+    return true;
+  }
   if (lexer->lookahead != '*') return false;
   advance(lexer);
-  lexer->result_symbol = BLOCK_COMMENT;
 
   return scan_block_comment_body(lexer);
 }
