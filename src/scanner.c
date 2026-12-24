@@ -67,7 +67,13 @@ bool tree_sitter_dart_external_scanner_scan(void *payload, TSLexer *lexer,
     return scan_interpolation_start(lexer);
   }
   if (recovering) {
-    while (is_whitespace(lexer->lookahead)) lexer->advance(lexer, true);
+    // Recovery keeps lexing a line break as the end of single-line string content, so only a comment may follow one.
+    bool skipped_line_break = false;
+    while (is_whitespace(lexer->lookahead)) {
+      skipped_line_break |= lexer->lookahead == '\n' || lexer->lookahead == '\r';
+      lexer->advance(lexer, true);
+    }
+    if (skipped_line_break && lexer->lookahead != '/') return false;
   }
   if (!(recovering && lexer->lookahead == '/') &&
       (valid_symbols[TEMPLATE_CHARS_DOUBLE] || valid_symbols[TEMPLATE_CHARS_SINGLE] ||
