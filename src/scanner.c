@@ -39,7 +39,6 @@ static inline enum TokenType select_template_symbol(const bool *valid_symbols);
 static inline bool finish_template(TSLexer *lexer, bool has_content);
 static bool scan_annotation_boundary(TSLexer *lexer, const bool *valid_symbols);
 static bool scan_interpolation_start(TSLexer *lexer);
-static bool scan_comment(TSLexer *lexer);
 static bool scan_instantiation_close(TSLexer *lexer);
 static bool skip_trivia(TSLexer *lexer);
 static bool skip_comment(TSLexer *lexer);
@@ -89,7 +88,8 @@ bool tree_sitter_dart_external_scanner_scan(void *payload, TSLexer *lexer,
   }
 
   if (lexer->lookahead == '/') {
-    return scan_comment(lexer);
+    lexer->result_symbol = COMMENT;
+    return skip_comment(lexer);
   }
   return false;
 }
@@ -167,19 +167,6 @@ static bool scan_annotation_boundary(TSLexer *lexer, const bool *valid_symbols) 
   if (!valid_symbols[ANNOTATION_END]) return false;
   lexer->result_symbol = ANNOTATION_END;
   return true;
-}
-
-static bool scan_comment(TSLexer *lexer) {
-  advance(lexer);
-  lexer->result_symbol = COMMENT;
-  if (lexer->lookahead == '/') {
-    while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !at_eof(lexer)) advance(lexer);
-    return true;
-  }
-  if (lexer->lookahead != '*') return false;
-  advance(lexer);
-
-  return scan_block_comment_body(lexer);
 }
 
 static bool scan_instantiation_close(TSLexer *lexer) {
