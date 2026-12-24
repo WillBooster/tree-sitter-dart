@@ -66,6 +66,9 @@ bool tree_sitter_dart_external_scanner_scan(void *payload, TSLexer *lexer,
   if (valid_symbols[INTERPOLATION_START] && !recovering && lexer->lookahead == '$') {
     return scan_interpolation_start(lexer);
   }
+  if (recovering) {
+    while (is_whitespace(lexer->lookahead)) lexer->advance(lexer, true);
+  }
   if (!(recovering && lexer->lookahead == '/') &&
       (valid_symbols[TEMPLATE_CHARS_DOUBLE] || valid_symbols[TEMPLATE_CHARS_SINGLE] ||
        valid_symbols[TEMPLATE_CHARS_DOUBLE_SINGLE] || valid_symbols[TEMPLATE_CHARS_SINGLE_SINGLE])) {
