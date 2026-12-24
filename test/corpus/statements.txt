@@ -441,8 +441,7 @@ void f(int v) {
 --------------------------------------------------------------------------------
 
 (source_file
-  (comment
-    (block_comment))
+  (comment)
   (comment)
   (function_declaration
     (function_signature

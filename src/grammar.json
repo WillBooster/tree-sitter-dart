@@ -14527,45 +14527,6 @@
           }
         }
       ]
-    },
-    "comment": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "block_comment"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "documentation_block_comment"
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "//"
-            },
-            {
-              "type": "PATTERN",
-              "value": "([^/\\r\\n][^\\r\\n]*)?"
-            }
-          ]
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "///"
-            },
-            {
-              "type": "PATTERN",
-              "value": "[^\\r\\n]*"
-            }
-          ]
-        }
-      ]
     }
   },
   "extras": [
@@ -15213,11 +15174,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "block_comment"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "documentation_block_comment"
+      "name": "comment"
     },
     {
       "type": "SYMBOL",
