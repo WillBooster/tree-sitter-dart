@@ -32,9 +32,7 @@ void tree_sitter_dart_external_scanner_deserialize(void *payload, const char *bu
 }
 
 static bool scan_templates(TSLexer *lexer, const bool *valid_symbols);
-static inline int step_template_char(TSLexer *lexer, int32_t quote, bool is_raw, bool single_line, bool recovery,
-                                     bool has_content);
-static inline bool stops_template(int32_t c, int32_t quote, bool is_raw, bool recovery);
+static inline int step_template_char(TSLexer *lexer, int32_t quote, bool is_raw, bool single_line, bool has_content);
 static inline enum TokenType select_template_symbol(const bool *valid_symbols);
 static inline bool finish_template(TSLexer *lexer, bool has_content);
 static bool scan_annotation_boundary(TSLexer *lexer, const bool *valid_symbols);
@@ -54,17 +52,9 @@ bool tree_sitter_dart_external_scanner_scan(void *payload, TSLexer *lexer,
   if (valid_symbols[INTERPOLATION_START] && !recovering && lexer->lookahead == '$') {
     return scan_interpolation_start(lexer);
   }
-  if (recovering) {
-    // Recovery keeps lexing a line break as the end of single-line string content, so only a comment may follow one.
-    bool skipped_line_break = false;
-    while (is_whitespace(lexer->lookahead)) {
-      skipped_line_break |= lexer->lookahead == '\n' || lexer->lookahead == '\r';
-      lexer->advance(lexer, true);
-    }
-    if (skipped_line_break && lexer->lookahead != '/') return false;
-  }
-  if (!(recovering && lexer->lookahead == '/') &&
-      (valid_symbols[TEMPLATE_CHARS_DOUBLE] || valid_symbols[TEMPLATE_CHARS_SINGLE] ||
+  // Error recovery makes every token valid. Searching for the end of string content there would read the rest of the line
+  // again for each token.
+  if (!recovering && (valid_symbols[TEMPLATE_CHARS_DOUBLE] || valid_symbols[TEMPLATE_CHARS_SINGLE] ||
        valid_symbols[TEMPLATE_CHARS_DOUBLE_SINGLE] || valid_symbols[TEMPLATE_CHARS_SINGLE_SINGLE])) {
     return scan_templates(lexer, valid_symbols);
   }
@@ -106,38 +96,29 @@ static bool scan_interpolation_start(TSLexer *lexer) {
 static bool scan_templates(TSLexer *lexer, const bool *valid_symbols) {
   enum TokenType symbol = select_template_symbol(valid_symbols);
   lexer->result_symbol = symbol;
-  bool recovery = valid_symbols[ERROR_RECOVERY];
-  bool is_raw = valid_symbols[TEMPLATE_CHARS_RAW_SLASH] && !recovery;
+  bool is_raw = valid_symbols[TEMPLATE_CHARS_RAW_SLASH];
   bool single_line = valid_symbols[TEMPLATE_CHARS_DOUBLE_SINGLE] || valid_symbols[TEMPLATE_CHARS_SINGLE_SINGLE];
   int32_t quote = (symbol == TEMPLATE_CHARS_DOUBLE || symbol == TEMPLATE_CHARS_DOUBLE_SINGLE) ? '"' : '\'';
   for (bool has_content = false;; has_content = true) {
-    int decision = step_template_char(lexer, quote, is_raw, single_line, recovery, has_content);
+    int decision = step_template_char(lexer, quote, is_raw, single_line, has_content);
     if (decision >= 0) return decision != 0;
     advance(lexer);
   }
 }
 
-static inline int step_template_char(TSLexer *lexer, int32_t quote, bool is_raw, bool single_line, bool recovery,
-                                     bool has_content) {
+static inline int step_template_char(TSLexer *lexer, int32_t quote, bool is_raw, bool single_line, bool has_content) {
   int32_t c = lexer->lookahead;
-  if (stops_template(c, quote, is_raw, recovery)) return finish_template(lexer, has_content);
+  if (c == quote || (c == '$' && !is_raw)) return finish_template(lexer, has_content);
   if (single_line && (c == '\n' || c == '\r')) {
-    if (recovery) return 0;
     if (!has_content) lexer->result_symbol = ERROR_RECOVERY;
     lexer->mark_end(lexer);
     return 1;
   }
-  if (at_eof(lexer)) return !recovery && finish_template(lexer, has_content);
+  if (at_eof(lexer)) return finish_template(lexer, has_content);
   if (c != '\\') return -1;
   if (!is_raw) return finish_template(lexer, has_content);
   lexer->result_symbol = TEMPLATE_CHARS_RAW_SLASH;
   return -1;
-}
-
-static inline bool stops_template(int32_t c, int32_t quote, bool is_raw, bool recovery) {
-  if (c == quote) return true;
-  if (recovery && (c == '\'' || c == '"')) return true;
-  return c == '$' && !is_raw;
 }
 
 static inline enum TokenType select_template_symbol(const bool *valid_symbols) {
@@ -232,7 +213,9 @@ static bool scan_block_comment_body(TSLexer *lexer) {
       nesting_depth++;
     }
   }
-  return false;
+  // An unterminated comment extends to the end of the input. Rejecting it would read the rest of the input again for each
+  // later "/*".
+  return true;
 }
 
 static inline bool at_eof(TSLexer *lexer) {
