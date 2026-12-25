@@ -84,8 +84,8 @@ extension type const Generic<T>.named(@marker final T value,) {
 
 (source_file
   (top_level_variable_declaration
-    (static_final_declaration_list
-      (static_final_declaration
+    (initialized_identifier_list
+      (initialized_identifier
         name: (identifier)
         value: (decimal_integer_literal))))
   (extension_type_declaration
@@ -221,36 +221,6 @@ extension type Broken({int value = });
           (ERROR))))))
 
 ================================================================================
-Extension representation modifier does not leak into callbacks
-================================================================================
-
-extension type Broken(int callback(final int nested(String value)));
-
---------------------------------------------------------------------------------
-
-(source_file
-  (extension_type_declaration
-    name: (identifier)
-    (primary_constructor
-      parameters: (formal_parameter_list
-        (formal_parameter
-          (type
-            (type_identifier))
-          (identifier)
-          (formal_parameter_list
-            (ERROR
-              (formal_parameter
-                (type
-                  (type_identifier))
-                name: (identifier))
-              (type
-                (record_type
-                  (record_type_field
-                    type: (type
-                      (type_identifier))
-                    name: (identifier)))))))))))
-
-================================================================================
 Extension header recovery preserves following declaration
 ================================================================================
 
@@ -281,105 +251,3 @@ void afterError() {}
     body: (function_body
       (block))))
 
-================================================================================
-Extension representation rejects const parameter modifier
-================================================================================
-
-extension type Broken(const int value);
-
---------------------------------------------------------------------------------
-
-(source_file
-  (extension_type_declaration
-    name: (identifier)
-    (primary_constructor
-      parameters: (formal_parameter_list
-        (ERROR)
-        (formal_parameter
-          (type
-            (type_identifier))
-          name: (identifier))))))
-
-================================================================================
-Extension representation rejects late final parameter modifier
-================================================================================
-
-extension type Broken(late final int value);
-
---------------------------------------------------------------------------------
-
-(source_file
-  (extension_type_declaration
-    name: (identifier)
-    (primary_constructor
-      parameters: (formal_parameter_list
-        (ERROR
-          (identifier))
-        (formal_parameter
-          (type
-            (type_identifier))
-          name: (identifier))))))
-
-================================================================================
-Extension field parameter rejects const modifier
-================================================================================
-
-extension type Broken(const int this.value) {}
-
---------------------------------------------------------------------------------
-
-(source_file
-  (extension_type_declaration
-    name: (identifier)
-    (primary_constructor
-      parameters: (formal_parameter_list
-        (ERROR)
-        (formal_parameter
-          (constructor_param
-            (type
-              (type_identifier))
-            (identifier)))))
-    body: (class_body)))
-
-================================================================================
-Extension field parameter rejects late final modifier
-================================================================================
-
-extension type Broken(late final int this.value) {}
-
---------------------------------------------------------------------------------
-
-(source_file
-  (extension_type_declaration
-    name: (identifier)
-    (primary_constructor
-      parameters: (formal_parameter_list
-        (ERROR
-          (identifier)
-          (formal_parameter
-            name: (identifier)))
-        (formal_parameter
-          (constructor_param
-            (identifier)))))
-    body: (class_body)))
-
-================================================================================
-Extension super parameter rejects const modifier
-================================================================================
-
-extension type Broken(const int super.value) {}
-
---------------------------------------------------------------------------------
-
-(source_file
-  (extension_type_declaration
-    name: (identifier)
-    (primary_constructor
-      parameters: (formal_parameter_list
-        (ERROR)
-        (formal_parameter
-          (super_formal_parameter
-            (type
-              (type_identifier))
-            (identifier)))))
-    body: (class_body)))

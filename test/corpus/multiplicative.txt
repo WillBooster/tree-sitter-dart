@@ -22,7 +22,7 @@ bool same(List<int> xs) => xs.every((x) => x == 5 * 1024 * 1024);
             (function_expression
               parameters: (formal_parameter_list
                 (formal_parameter
-                  (identifier)))
+                  name: (identifier)))
               body: (function_expression_body
                 (multiplicative_expression
                   (multiplicative_expression
@@ -36,7 +36,7 @@ bool same(List<int> xs) => xs.every((x) => x == 5 * 1024 * 1024);
         value: (function_expression
           parameters: (formal_parameter_list
             (formal_parameter
-              (identifier)))
+              name: (identifier)))
           body: (function_expression_body
             (multiplicative_expression
               (multiplicative_expression
@@ -70,7 +70,7 @@ bool same(List<int> xs) => xs.every((x) => x == 5 * 1024 * 1024);
           (function_expression
             parameters: (formal_parameter_list
               (formal_parameter
-                (identifier)))
+                name: (identifier)))
             body: (function_expression_body
               (equality_expression
                 (identifier)

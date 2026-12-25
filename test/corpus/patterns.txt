@@ -121,7 +121,7 @@ void main() {
     body: (function_body
       (block
         (if_statement
-          (identifier)
+          condition: (identifier)
           (if_case_clause
             (list_pattern
               (variable_pattern
@@ -199,11 +199,11 @@ void f(x) {
       name: (identifier)
       parameters: (formal_parameter_list
         (formal_parameter
-          (identifier))))
+          name: (identifier))))
     body: (function_body
       (block
         (if_statement
-          (identifier)
+          condition: (identifier)
           (if_case_clause
             (constant_pattern
               (record_field
@@ -228,7 +228,7 @@ f(x) => switch(x) {};
       name: (identifier)
       parameters: (formal_parameter_list
         (formal_parameter
-          (identifier))))
+          name: (identifier))))
     body: (function_body
       (switch_expression
         condition: (parenthesized_expression

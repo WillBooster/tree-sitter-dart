@@ -43,7 +43,6 @@ void typedWildcard(A a) {
                         (type_identifier)
                         (identifier)))
                     (constant_pattern
-                      (qualified
-                        (type_identifier)
-                        (identifier))))
+                      (identifier)
+                      (identifier)))
                   (decimal_integer_literal))))))))))

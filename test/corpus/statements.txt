@@ -18,7 +18,7 @@ void main() {
     body: (function_body
       (block
         (if_statement
-          (identifier)
+          condition: (identifier)
           consequence: (expression_statement
             (call_expression
               function: (identifier)
@@ -48,7 +48,7 @@ void main() {
     body: (function_body
       (block
         (if_statement
-          (identifier)
+          condition: (identifier)
           consequence: (block
             (expression_statement
               (call_expression
@@ -335,7 +335,7 @@ void f(x) {
       name: (identifier)
       parameters: (formal_parameter_list
         (formal_parameter
-          (identifier))))
+          name: (identifier))))
     body: (function_body
       (block
         (for_statement
