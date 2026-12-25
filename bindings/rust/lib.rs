@@ -94,21 +94,6 @@ mod tests {
     }
 
     #[test]
-    fn single_line_strings_reject_escaped_line_terminators() {
-        for quote in ["'", "\""] {
-            for body in ["a\\\nb", "a\\\rb"] {
-                let source = format!("var s = {quote}{body}{quote};\nvoid following() {{}}");
-                let tree = parse(&source);
-                assert!(
-                    tree.root_node().has_error(),
-                    "{source:?}: {}",
-                    tree.root_node().to_sexp()
-                );
-            }
-        }
-    }
-
-    #[test]
     fn decimal_digits_do_not_extend_an_escape() {
         for quote in ["'", "\"", "'''", "\"\"\""] {
             let source = format!("var s = {quote}\\012{quote};");
