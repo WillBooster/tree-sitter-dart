@@ -255,8 +255,8 @@ const pi = 3.14;
 
 (source_file
   (top_level_variable_declaration
-    (static_final_declaration_list
-      (static_final_declaration
+    (initialized_identifier_list
+      (initialized_identifier
         name: (identifier)
         value: (decimal_integer_literal))))
   (top_level_variable_declaration
@@ -267,8 +267,8 @@ const pi = 3.14;
           (string_literal_single_quotes
             (template_chars_single_single))))))
   (top_level_variable_declaration
-    (static_final_declaration_list
-      (static_final_declaration
+    (initialized_identifier_list
+      (initialized_identifier
         name: (identifier)
         value: (decimal_floating_point_literal)))))
 
@@ -663,8 +663,9 @@ external final int x;
     (external)
     (type
       (type_identifier))
-    (identifier_list
-      (identifier))))
+    (initialized_identifier_list
+      (initialized_identifier
+        (identifier)))))
 
 ================================================================================
 Non-null assertion
@@ -730,15 +731,17 @@ class JsInterop {
           (external)
           (type
             (type_identifier))
-          (identifier_list
-            (identifier))))
+          (initialized_identifier_list
+            (initialized_identifier
+              name: (identifier)))))
       (class_member
         (declaration
           (external)
           (type
             (type_identifier))
-          (identifier_list
-            (identifier)))))))
+          (initialized_identifier_list
+            (initialized_identifier
+              name: (identifier))))))))
 
 ================================================================================
 External covariant field declarations
@@ -760,13 +763,15 @@ class C {
           (external)
           (type
             (type_identifier))
-          (identifier_list
-            (identifier))))
+          (initialized_identifier_list
+            (initialized_identifier
+              name: (identifier)))))
       (class_member
         (declaration
           (external)
-          (identifier_list
-            (identifier)))))))
+          (initialized_identifier_list
+            (initialized_identifier
+              name: (identifier))))))))
 
 ================================================================================
 Mixin class declaration

@@ -26,6 +26,11 @@ Known differences from upstream's 0.2.0 parser include:
   `function_expression_body`; upstream attaches it to the arrow function instead. Nested arrow functions follow the
   same rule. Block-bodied function literals still support immediate calls and member access. Public node names and
   the `parameters:` and `body:` fields are preserved.
+- The names in a declaration of top-level variables or fields are `initialized_identifier` nodes in an
+  `initialized_identifier_list`, with or without an initializer. A `this(...)` redirection is an entry of `initializers` like `super(...)`.
+- `const A.b()` and `new A.b()` have a `name` field with a `qualified` node instead of `type` and `constructor`, since the
+  syntax does not tell a library prefix from a class.
+- `async*` and `sync*` are two tokens, a keyword and `*`.
 - Error recovery on invalid input can differ from upstream. For example, a block comment without `*/` extends to the end
   of the input.
 - A NUL character in a line comment or between tokens parses as ordinary text, where upstream's lexer reports an error.

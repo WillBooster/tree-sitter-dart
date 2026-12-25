@@ -709,7 +709,7 @@ void main() {
             right: (function_expression
               parameters: (formal_parameter_list
                 (formal_parameter
-                  (identifier)))
+                  name: (identifier)))
               body: (function_expression_body
                 (call_expression
                   function: (member_expression
@@ -776,12 +776,12 @@ void main() {
             right: (function_expression
               parameters: (formal_parameter_list
                 (formal_parameter
-                  (identifier)))
+                  name: (identifier)))
               body: (function_expression_body
                 (function_expression
                   parameters: (formal_parameter_list
                     (formal_parameter
-                      (identifier)))
+                      name: (identifier)))
                   body: (function_expression_body
                     (member_expression
                       object: (identifier)

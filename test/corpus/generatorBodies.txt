@@ -1,0 +1,38 @@
+================================================================================
+Generator function bodies
+================================================================================
+
+f() async* {}
+g() sync* {}
+h() async * {}
+var i = () sync * {};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (function_signature
+      (identifier)
+      (formal_parameter_list))
+    (function_body
+      (block)))
+  (function_declaration
+    (function_signature
+      (identifier)
+      (formal_parameter_list))
+    (function_body
+      (block)))
+  (function_declaration
+    (function_signature
+      (identifier)
+      (formal_parameter_list))
+    (function_body
+      (block)))
+  (top_level_variable_declaration
+    (initialized_identifier_list
+      (initialized_identifier
+        (identifier)
+        (function_expression
+          (formal_parameter_list)
+          (function_expression_body
+            (block)))))))

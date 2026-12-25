@@ -47,3 +47,46 @@ void typedWildcard(A a) {
                         (type_identifier)
                         (identifier))))
                   (decimal_integer_literal))))))))))
+
+================================================================================
+Qualified names in constructor calls
+================================================================================
+
+final a = const ui.Size(1), b = new ui.Size(1), c = new Uri.new(), d = const p.A.b();
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (top_level_variable_declaration
+    (initialized_identifier_list
+      (initialized_identifier
+        name: (identifier)
+        value: (const_object_expression
+          name: (qualified
+            (type_identifier)
+            (identifier))
+          arguments: (arguments
+            (decimal_integer_literal))))
+      (initialized_identifier
+        name: (identifier)
+        value: (new_expression
+          name: (qualified
+            (type_identifier)
+            (identifier))
+          arguments: (arguments
+            (decimal_integer_literal))))
+      (initialized_identifier
+        name: (identifier)
+        value: (new_expression
+          type: (type
+            (type_identifier))
+          constructor: (identifier)
+          arguments: (arguments)))
+      (initialized_identifier
+        name: (identifier)
+        value: (const_object_expression
+          type: (type
+            (type_identifier)
+            (type_identifier))
+          constructor: (identifier)
+          arguments: (arguments))))))

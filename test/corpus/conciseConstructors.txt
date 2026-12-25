@@ -60,17 +60,19 @@ class C { const new named(); new() : this.named(); const new redirect() : this.n
         (declaration
           (constructor_signature
             parameters: (formal_parameter_list))
-          (redirection
-            (identifier)
-            (arguments))))
+          (initializers
+            (initializer_list_entry
+              (identifier)
+              (arguments)))))
       (class_member
         (declaration
           (constant_constructor_signature
             name: (identifier)
             parameters: (formal_parameter_list))
-          (redirection
-            (identifier)
-            (arguments)))))))
+          (initializers
+            (initializer_list_entry
+              (identifier)
+              (arguments))))))))
 
 ================================================================================
 Concise factory bodies
