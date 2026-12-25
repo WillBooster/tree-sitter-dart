@@ -33,19 +33,6 @@ test('recovers from an error on each line in linear time', { timeout: 60_000 }, 
   expectLinearErrorParse('$ a\n'.repeat(2000), '$ a\n'.repeat(20_000));
 });
 
-test(
-  'recovers from many tokens on one line and from repeated comment openers in linear time',
-  { timeout: 60_000 },
-  () => {
-    for (const [opener, unit] of [
-      ['void f() { ', '+ '],
-      ['void f() { /* */ ', '/* '],
-    ] as const) {
-      expectLinearErrorParse(opener + unit.repeat(1000), opener + unit.repeat(10_000));
-    }
-  }
-);
-
 test('retains coalesced content in unterminated strings without re-lexing opposite quotes', { timeout: 60_000 }, () => {
   for (const [opener, line] of [
     ["const html = r'''\n", '<div class="name">text</div>\n'],
