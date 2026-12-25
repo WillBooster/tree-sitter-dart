@@ -31,8 +31,8 @@ Known differences from upstream's 0.2.0 parser include:
 - `const A.b()` and `new A.b()` have a `name` field with a `qualified` node instead of `type` and `constructor`, since the
   syntax does not tell a library prefix from a class.
 - `async*` and `sync*` are two tokens, a keyword and `*`.
-- Error recovery on invalid input can differ from upstream.
-  [Issue #4](https://github.com/WillBooster/tree-sitter-dart/issues/4) tracks these differences.
+- Error recovery on invalid input can differ from upstream. For example, a block comment without `*/` extends to the end
+  of the input.
 - A NUL character in a line comment or between tokens parses as ordinary text, where upstream's lexer reports an error.
 
 ## Support Scope

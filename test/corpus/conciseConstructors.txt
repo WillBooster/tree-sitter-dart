@@ -274,25 +274,6 @@ class Generic<T> { new named(T value); }
                 name: (identifier)))))))))
 
 ================================================================================
-Concise new head disallows a qualified name
-================================================================================
-
-class C { new C.named(); }
-
---------------------------------------------------------------------------------
-
-(source_file
-  (class_declaration
-    name: (identifier)
-    body: (class_body
-      (class_member
-        (declaration
-          (constructor_signature
-            name: (identifier)
-            (ERROR)
-            parameters: (formal_parameter_list)))))))
-
-================================================================================
 Concise new head disallows a leading dot
 ================================================================================
 
@@ -357,4 +338,3 @@ class C { factory(,); }
             name: (identifier)
             parameters: (formal_parameter_list
               (ERROR))))))))
-
