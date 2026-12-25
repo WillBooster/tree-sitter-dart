@@ -26,8 +26,8 @@ Known differences from upstream's 0.2.0 parser include:
   `function_expression_body`; upstream attaches it to the arrow function instead. Nested arrow functions follow the
   same rule. Block-bodied function literals still support immediate calls and member access. Public node names and
   the `parameters:` and `body:` fields are preserved.
-- Every declared variable or field is an `initialized_identifier` in an `initialized_identifier_list`, with or without
-  an initializer. A `this(...)` redirection is an entry of `initializers` like `super(...)`.
+- The names in a declaration of top-level variables or fields are `initialized_identifier` nodes in an
+  `initialized_identifier_list`, with or without an initializer. A `this(...)` redirection is an entry of `initializers` like `super(...)`.
 - `const A.b()` and `new A.b()` always have the `type` `A` and the `constructor` `b`, since the syntax does not tell a
   library prefix from a class.
 - `async*` and `sync*` are two tokens, a keyword and `*`.

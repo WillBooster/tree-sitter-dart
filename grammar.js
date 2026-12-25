@@ -387,9 +387,6 @@ module.exports = grammar({
     // Types (Phase 2)
     // ========================================================================
 
-    // Public wrapper: every type-labeled position emits exactly one `type`
-    // child. The scope-restricted variants below alias to `type` so consumers
-    // see a uniform `(type ...)` regardless of which slot matched.
     type: ($) =>
       choice(
         nullable($.function_type),
@@ -860,6 +857,7 @@ module.exports = grammar({
         seq(
           $._real_expression,
           "?",
+          // Dart allows no cascade here, but accepting one lets these parse states merge with those of other expressions.
           field("consequence", $._expression),
           ":",
           field("alternative", $._expression_without_cascade),
@@ -1916,6 +1914,7 @@ module.exports = grammar({
       prec(
         PREC.RELATIONAL,
         choice(
+          // Dart allows no cascade here, but accepting one lets these parse states merge with those of other expressions.
           seq(choice($.relational_operator, choice("==", "!=")), $._real_expression, repeat($.cascade_section)),
           $._unary_pattern,
         ),
