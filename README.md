@@ -26,8 +26,8 @@ Known differences from upstream's 0.2.0 parser include:
   `function_expression_body`; upstream attaches it to the arrow function instead. Nested arrow functions follow the
   same rule. Block-bodied function literals still support immediate calls and member access. Public node names and
   the `parameters:` and `body:` fields are preserved.
-- Error recovery on invalid input can differ from upstream.
-  [Issue #4](https://github.com/WillBooster/tree-sitter-dart/issues/4) tracks these differences.
+- Error recovery on invalid input can differ from upstream. For example, a block comment without `*/` extends to the end
+  of the input.
 - A NUL character in a line comment or between tokens parses as ordinary text, where upstream's lexer reports an error.
 
 ## Support Scope
