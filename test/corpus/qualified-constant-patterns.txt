@@ -43,6 +43,42 @@ void typedWildcard(A a) {
                         (type_identifier)
                         (identifier)))
                     (constant_pattern
-                      (identifier)
-                      (identifier)))
+                      (qualified
+                        (type_identifier)
+                        (identifier))))
                   (decimal_integer_literal))))))))))
+
+================================================================================
+Qualified names in constructor calls
+================================================================================
+
+final a = const ui.Size(1), b = new Uri.new(), c = const p.A.b();
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (top_level_variable_declaration
+    (initialized_identifier_list
+      (initialized_identifier
+        (identifier)
+        (const_object_expression
+          (qualified
+            (type_identifier)
+            (identifier))
+          (arguments
+            (decimal_integer_literal))))
+      (initialized_identifier
+        (identifier)
+        (new_expression
+          (type
+            (type_identifier))
+          (identifier)
+          (arguments)))
+      (initialized_identifier
+        (identifier)
+        (const_object_expression
+          (type
+            (type_identifier)
+            (type_identifier))
+          (identifier)
+          (arguments))))))

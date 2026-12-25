@@ -120,6 +120,7 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
+    [$._type_name, $._qualified_constructor],
     [$.function_type, $.record_type_field, $._var_or_type],
     [$.record_type_field, $._var_or_type],
     [$.function_type, $.typed_identifier, $._var_or_type],
@@ -1113,13 +1114,19 @@ module.exports = grammar({
     _constructor_call: ($) =>
       choice(
         seq(field("type", $.type), field("arguments", $.arguments)),
-        prec.dynamic(1, seq(
+        seq(
           field("type", $.type),
           ".",
           field("constructor", choice($.identifier, alias("new", $.identifier))),
           field("arguments", $.arguments),
-        )),
+        ),
+        // `ui.Size()` names a type of a library and `Size.zero()` a constructor of a class, which only name resolution
+        // can tell apart. Without the dynamic precedence, the parser picks this or the previous form arbitrarily.
+        prec.dynamic(1, seq(field("name", alias($._qualified_constructor, $.qualified)), field("arguments", $.arguments))),
       ),
+
+    _qualified_constructor: ($) =>
+      seq(alias($.identifier, $.type_identifier), ".", prec(PREC.TYPE_IDENTIFIER + 1, $.identifier)),
 
     const_object_expression: ($) => seq("const", $._constructor_call),
 
@@ -1953,7 +1960,7 @@ module.exports = grammar({
         seq(optional("-"), choice($.decimal_integer_literal, $.hex_integer_literal, $.decimal_floating_point_literal)),
         seq($.string_literal, optional(seq(".", $.identifier))),
         $.symbol_literal,
-        seq($.identifier, optional(seq(".", $.identifier))),
+        $.identifier,
         $.qualified,
         $.const_object_expression,
         seq("const", optional($.type_arguments), $._list_elements),
