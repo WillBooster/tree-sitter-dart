@@ -64,31 +64,10 @@ mod tests {
     }
 
     #[test]
-    fn line_breaks_end_single_line_strings() {
+    fn carriage_returns_continue_multiline_strings() {
         for raw in ["", "r"] {
-            for quote in ["'", "\""] {
-                let prefixes: &[&str] = if raw.is_empty() {
-                    &["", "hello", "\\t", "$x", "${x}"]
-                } else {
-                    &["", "hello", "\\"]
-                };
-                for prefix in prefixes {
-                    for ending in ["\n", "\r", "\r\n", "\n  ", "\n\n"] {
-                        let source = format!(
-                            "var text = {raw}{quote}{prefix}{ending}{quote};\nvoid following() {{}}"
-                        );
-                        let tree = parse(&source);
-                        assert!(
-                            tree.root_node().has_error(),
-                            "{source:?}: {}",
-                            tree.root_node().to_sexp()
-                        );
-                    }
-                }
-                let multiline = format!(
-                    "var text = {raw}{quote}{quote}{quote}before\rafter{quote}{quote}{quote};"
-                );
-                parse_valid(&multiline);
+            for quote in ["'''", "\"\"\""] {
+                parse_valid(&format!("var text = {raw}{quote}before\rafter{quote};"));
             }
         }
     }

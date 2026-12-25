@@ -14,7 +14,7 @@ enum TokenType {
   ANNOTATION_DOT,
   ANNOTATION_TYPE_ARGUMENTS,
   ANNOTATION_ARGUMENTS_START,
-  // Unused by grammar rules: enabled during error recovery, and emitted empty at illegal single-line string breaks.
+  // Unused by grammar rules, so it is valid only during error recovery.
   ERROR_RECOVERY,
 };
 
@@ -108,15 +108,10 @@ static bool scan_templates(TSLexer *lexer, const bool *valid_symbols) {
 
 static inline int step_template_char(TSLexer *lexer, int32_t quote, bool is_raw, bool single_line, bool has_content) {
   int32_t c = lexer->lookahead;
-  if (c == quote || (c == '$' && !is_raw)) return finish_template(lexer, has_content);
-  if (single_line && (c == '\n' || c == '\r')) {
-    if (!has_content) lexer->result_symbol = ERROR_RECOVERY;
-    lexer->mark_end(lexer);
-    return 1;
+  if (c == quote || (!is_raw && (c == '$' || c == '\\')) || (single_line && (c == '\n' || c == '\r')) || at_eof(lexer)) {
+    return finish_template(lexer, has_content);
   }
-  if (at_eof(lexer)) return finish_template(lexer, has_content);
   if (c != '\\') return -1;
-  if (!is_raw) return finish_template(lexer, has_content);
   lexer->result_symbol = TEMPLATE_CHARS_RAW_SLASH;
   return -1;
 }
