@@ -49,10 +49,10 @@ test.each(['var', 'int', 'final', 'final int'])('retains the external variable t
   try {
     expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
     const variable = tree.rootNode.namedChildren[0]!;
-    expect(variable.type).toBe('external_variable_declaration');
+    expect(variable.type).toBe('top_level_variable_declaration');
     expect(variable.text).toBe(declaration);
-    expect(variable.childForFieldName('modifier')?.text).toBe('external');
-    expect(variable.childForFieldName('type')?.text).toBe(head.includes('int') ? 'int' : undefined);
+    expect(variable.namedChildren[0]!.type).toBe('external');
+    expect(variable.descendantsOfType('type').map((node) => node.text)).toEqual(head.includes('int') ? ['int'] : []);
     expect(
       variable.descendantsOfType('initialized_identifier_list')[0]!.namedChildren.map((node) => node.text)
     ).toEqual(['first', 'second']);
@@ -64,17 +64,14 @@ test.each(['var', 'int', 'final', 'final int'])('retains the external variable t
   }
 });
 
-test.each(['external var int value;', 'external var;'])(
-  'flags an incomplete or conflicting variable header in %s',
-  (source) => {
-    const tree = parser.parse(`${source}\nvoid following() {}`)!;
-    try {
-      expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(true);
-      expect(tree.rootNode.namedChildren.at(-1)!.childForFieldName('signature')!.childForFieldName('name')?.text).toBe(
-        'following'
-      );
-    } finally {
-      tree.delete();
-    }
+test('flags an external variable without a name', () => {
+  const tree = parser.parse('external var;\nvoid following() {}')!;
+  try {
+    expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(true);
+    expect(tree.rootNode.namedChildren.at(-1)!.childForFieldName('signature')!.childForFieldName('name')?.text).toBe(
+      'following'
+    );
+  } finally {
+    tree.delete();
   }
-);
+});

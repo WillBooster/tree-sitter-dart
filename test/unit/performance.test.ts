@@ -44,17 +44,17 @@ test('retains coalesced content in unterminated strings without re-lexing opposi
     expectLinearErrorParse(`${opener}${line.repeat(1000)}`, unterminated);
   }
 
-  for (const [source, tokenType, expectedText] of [
-    ["const s = \"hello 'world'\nvoid after() {}", 'template_chars_double_single', "hello 'world'"],
-    ['const s = r\'hello "world" $x\nvoid after() {}', 'template_chars_single_single', 'hello "world" $x'],
-    ["const s = '''\n<div class=\"name\">text</div>\n", 'template_chars_single', '\n<div class="name">text</div>\n'],
-    ['const s = r"""\n{\'key\': $value}\n', 'template_chars_double', "\n{'key': $value}\n"],
+  for (const [source, expectedText] of [
+    ["const s = \"hello 'world'\nvoid after() {}", "hello 'world'"],
+    ['const s = r\'hello "world" $x\nvoid after() {}', 'hello "world" $x'],
+    ["const s = '''\n<div class=\"name\">text</div>\n", '\n<div class="name">text</div>\n'],
+    ['const s = r"""\n{\'key\': $value}\n', "\n{'key': $value}\n"],
   ] as const) {
     const tree = parser.parse(source);
     if (!tree) throw new Error('The parser returned no tree');
     try {
       expect(tree.rootNode.hasError).toBe(true);
-      expect(tree.rootNode.descendantsOfType(tokenType).map((node) => node.text)).toEqual([expectedText]);
+      expect(tree.rootNode.descendantsOfType('string_content').map((node) => node.text)).toEqual([expectedText]);
     } finally {
       tree.delete();
     }

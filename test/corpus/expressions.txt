@@ -32,64 +32,70 @@ void main() {
     body: (function_body
       (block
         (expression_statement
-          (additive_expression
+          (binary_expression
             (identifier)
             (identifier)))
         (expression_statement
-          (additive_expression
+          (binary_expression
             (identifier)
             (identifier)))
         (expression_statement
-          (multiplicative_expression
+          (binary_expression
             (identifier)
             (identifier)))
         (expression_statement
-          (multiplicative_expression
+          (binary_expression
             (identifier)
             (identifier)))
         (expression_statement
-          (multiplicative_expression
+          (binary_expression
             (identifier)
             (identifier)))
         (expression_statement
-          (multiplicative_expression
+          (binary_expression
             (identifier)
             (identifier)))
         (expression_statement
-          (shift_expression
+          (binary_expression
+            (identifier)
+            (shift_operator)
+            (identifier)))
+        (expression_statement
+          (binary_expression
+            (identifier)
+            (shift_operator)
+            (identifier)))
+        (expression_statement
+          (binary_expression
+            (identifier)
+            (shift_operator)
+            (identifier)))
+        (expression_statement
+          (binary_expression
             (identifier)
             (identifier)))
         (expression_statement
-          (shift_expression
+          (binary_expression
             (identifier)
             (identifier)))
         (expression_statement
-          (shift_expression
+          (binary_expression
             (identifier)
             (identifier)))
         (expression_statement
-          (bitwise_and_expression
+          (binary_expression
             (identifier)
+            (and_operator)
             (identifier)))
         (expression_statement
-          (bitwise_xor_expression
+          (binary_expression
             (identifier)
+            (or_operator)
             (identifier)))
         (expression_statement
-          (bitwise_or_expression
+          (binary_expression
             (identifier)
-            (identifier)))
-        (expression_statement
-          (logical_and_expression
-            (identifier)
-            (identifier)))
-        (expression_statement
-          (logical_or_expression
-            (identifier)
-            (identifier)))
-        (expression_statement
-          (if_null_expression
-            (identifier)
+            (if_null_operator)
             (identifier)))))))
 
 ================================================================================
@@ -117,32 +123,34 @@ void main() {
     body: (function_body
       (block
         (expression_statement
-          (relational_expression
+          (binary_expression
             (identifier)
             (relational_operator)
             (identifier)))
         (expression_statement
-          (relational_expression
+          (binary_expression
             (identifier)
             (relational_operator)
             (identifier)))
         (expression_statement
-          (relational_expression
+          (binary_expression
             (identifier)
             (relational_operator)
             (identifier)))
         (expression_statement
-          (relational_expression
+          (binary_expression
             (identifier)
             (relational_operator)
             (identifier)))
         (expression_statement
-          (equality_expression
+          (binary_expression
             (identifier)
+            (equality_operator)
             (identifier)))
         (expression_statement
-          (equality_expression
+          (binary_expression
             (identifier)
+            (equality_operator)
             (identifier)))))))
 
 ================================================================================
@@ -193,18 +201,17 @@ void main() {
       (block
         (expression_statement
           (assignment_expression
-            left: (assignable_expression
-              (identifier))
+            left: (identifier)
             right: (decimal_integer_literal)))
         (expression_statement
           (assignment_expression
-            left: (assignable_expression
-              (identifier))
+            left: (identifier)
+            operator: (compound_assignment_operator)
             right: (decimal_integer_literal)))
         (expression_statement
           (assignment_expression
-            left: (assignable_expression
-              (identifier))
+            left: (identifier)
+            operator: (compound_assignment_operator)
             right: (decimal_integer_literal)))))))
 
 ================================================================================
@@ -288,20 +295,20 @@ void main() {
             (identifier)))
         (expression_statement
           (unary_expression
-            (assignable_expression
-              (identifier))))
+            (increment_operator)
+            (identifier)))
         (expression_statement
           (unary_expression
-            (assignable_expression
-              (identifier))))
+            (increment_operator)
+            (identifier)))
         (expression_statement
           (postfix_expression
-            argument: (assignable_expression
-              (identifier))))
+            argument: (identifier)
+            (increment_operator)))
         (expression_statement
           (postfix_expression
-            argument: (assignable_expression
-              (identifier))))))))
+            argument: (identifier)
+            (increment_operator)))))))
 
 ================================================================================
 Await expression
@@ -376,11 +383,13 @@ void main() {
         (expression_statement
           (identifier)
           (cascade_section
+            (cascade_operator)
             (cascade_call_expression
               property: (identifier)
               arguments: (arguments
                 (decimal_integer_literal))))
           (cascade_section
+            (cascade_operator)
             (cascade_call_expression
               property: (identifier)
               arguments: (arguments
@@ -409,18 +418,15 @@ void f() {
       (block
         (expression_statement
           (assignment_expression
-            left: (assignable_expression
-              (identifier))
+            left: (identifier)
             right: (decimal_integer_literal)))
         (expression_statement
           (assignment_expression
-            left: (assignable_expression
-              (identifier))
+            left: (identifier)
             right: (decimal_integer_literal)))
         (expression_statement
           (assignment_expression
-            left: (assignable_expression
-              (identifier))
+            left: (identifier)
             right: (decimal_integer_literal)))))))
 
 ================================================================================
@@ -482,13 +488,13 @@ void f() {
       (block
         (expression_statement
           (assignment_expression
-            left: (assignable_expression
+            left: (member_expression
               object: (identifier)
               property: (identifier))
             right: (decimal_integer_literal)))
         (expression_statement
           (assignment_expression
-            left: (assignable_expression
+            left: (member_expression
               property: (identifier))
             right: (decimal_integer_literal)))))))
 
@@ -618,8 +624,9 @@ void f() {
             value: (set_or_map_literal
               (pair
                 key: (string_literal
-                  (string_literal_single_quotes
-                    (template_chars_single_single)))
+                  (string_start)
+                  (string_content)
+                  (string_end))
                 value: (static_member_shorthand
                   (identifier))))))))))
 
@@ -704,8 +711,7 @@ void main() {
       (block
         (expression_statement
           (assignment_expression
-            left: (assignable_expression
-              (identifier))
+            left: (identifier)
             right: (function_expression
               parameters: (formal_parameter_list
                 (formal_parameter
@@ -739,15 +745,16 @@ void main() {
       (block
         (expression_statement
           (assignment_expression
-            left: (assignable_expression
-              (identifier))
-            right: (if_null_expression
+            left: (identifier)
+            right: (binary_expression
               (identifier)
+              (if_null_operator)
               (function_expression
                 parameters: (formal_parameter_list)
                 body: (function_expression_body
-                  (if_null_expression
+                  (binary_expression
                     (identifier)
+                    (if_null_operator)
                     (identifier)))))))))))
 
 ================================================================================
@@ -771,8 +778,7 @@ void main() {
       (block
         (expression_statement
           (assignment_expression
-            left: (assignable_expression
-              (identifier))
+            left: (identifier)
             right: (function_expression
               parameters: (formal_parameter_list
                 (formal_parameter
@@ -809,8 +815,7 @@ void main() {
       (block
         (expression_statement
           (assignment_expression
-            left: (assignable_expression
-              (identifier))
+            left: (identifier)
             right: (call_expression
               function: (function_expression
                 parameters: (formal_parameter_list)
@@ -821,8 +826,7 @@ void main() {
               arguments: (arguments))))
         (expression_statement
           (assignment_expression
-            left: (assignable_expression
-              (identifier))
+            left: (identifier)
             right: (member_expression
               object: (function_expression
                 parameters: (formal_parameter_list)

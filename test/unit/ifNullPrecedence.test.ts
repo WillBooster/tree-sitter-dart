@@ -7,13 +7,6 @@ import cases from '../fixtures/ifNullPrecedence.json';
 import { checkFollowing } from '../helpers/checkFollowing';
 
 const repositoryRoot = path.resolve(import.meta.dirname, '../..');
-const binaryKinds = new Set([
-  'if_null_expression',
-  'logical_or_expression',
-  'logical_and_expression',
-  'equality_expression',
-  'additive_expression',
-]);
 let parser: Parser | undefined;
 
 beforeAll(async () => {
@@ -50,7 +43,7 @@ test.each(['a ??', 'a ?? ? b : c', 'a ?? b ? : c', 'a ?? b ? c :'])(
 );
 
 function group(node: Node): unknown {
-  const children = node.namedChildren.filter((child) => child.type !== 'comment');
+  const children = node.children.filter((child) => child.type !== 'comment');
   if (node.type === 'conditional_expression') {
     return [
       '?:',
@@ -59,7 +52,7 @@ function group(node: Node): unknown {
       group(node.childForFieldName('alternative')!),
     ];
   }
-  if (node.type === 'parenthesized_expression') return ['()', group(children[0]!)];
-  if (binaryKinds.has(node.type)) return [node.children.find((child) => !child.isNamed)!.text, ...children.map(group)];
+  if (node.type === 'parenthesized_expression') return ['()', group(children[1]!)];
+  if (node.type === 'binary_expression') return [children[1]!.text, group(children[0]!), group(children[2]!)];
   return node.text;
 }

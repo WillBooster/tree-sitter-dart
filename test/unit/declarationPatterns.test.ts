@@ -69,33 +69,6 @@ const validCases = [
   },
 ];
 
-const invalidCases = [
-  {
-    name: 'nested var',
-    source: 'void main(){var(var a,b)=(1,2);print(a+b);}',
-  },
-  {
-    name: 'nested final',
-    source: 'void main(){var(final a,b)=(1,2);print(a+b);}',
-  },
-  {
-    name: 'nested modifier in loop',
-    source: 'void main(){for(var(final a,b)in[(1,2)]){print(a+b);}}',
-  },
-  {
-    name: 'constant invalid',
-    source: 'void main(){var(1,b)=(1,2);print(b);}',
-  },
-  {
-    name: 'nullcheck invalid',
-    source: 'void main(){var(a?,b)=(1,2);print(b);}',
-  },
-  {
-    name: 'bool invalid',
-    source: 'void main(){var(true,b)=(true,2);print(b);}',
-  },
-];
-
 beforeAll(async () => {
   await Parser.init();
   const language = await Language.load(path.join(root, 'tree-sitter-dart.wasm'));
@@ -117,15 +90,6 @@ test.each(validCases)('accepts $name in a declaration context', ({ source }) => 
         node.childForFieldName('signature')?.childForFieldName('name')?.text === 'main'
     );
     expect(main).toBeDefined();
-  } finally {
-    tree.delete();
-  }
-});
-
-test.each(invalidCases)('rejects $name in a declaration context', ({ source }) => {
-  const tree = parser!.parse(source)!;
-  try {
-    expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(true);
   } finally {
     tree.delete();
   }

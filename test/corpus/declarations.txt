@@ -132,7 +132,7 @@ extension StringExt on String {
     name: (identifier)
     class: (type
       (type_identifier))
-    body: (extension_body
+    body: (class_body
       (class_member
         (method_declaration
           signature: (method_signature
@@ -264,8 +264,9 @@ const pi = 3.14;
       (initialized_identifier
         name: (identifier)
         value: (string_literal
-          (string_literal_single_quotes
-            (template_chars_single_single))))))
+          (string_start)
+          (string_content)
+          (string_end)))))
   (top_level_variable_declaration
     (initialized_identifier_list
       (initialized_identifier
@@ -283,34 +284,31 @@ import 'bar.dart' show Baz, Qux;
 --------------------------------------------------------------------------------
 
 (source_file
-  (import_or_export
-    (library_import
-      (import_specification
-        uri: (configurable_uri
-          (uri
-            (string_literal
-              (string_literal_single_quotes
-                (template_chars_single_single))))))))
-  (import_or_export
-    (library_import
-      (import_specification
-        uri: (configurable_uri
-          (uri
-            (string_literal
-              (string_literal_single_quotes
-                (template_chars_single_single)))))
-        alias: (identifier))))
-  (import_or_export
-    (library_import
-      (import_specification
-        uri: (configurable_uri
-          (uri
-            (string_literal
-              (string_literal_single_quotes
-                (template_chars_single_single)))))
-        (combinator
-          (identifier)
-          (identifier))))))
+  (library_import
+    uri: (configurable_uri
+      (uri
+        (string_literal
+          (string_start)
+          (string_content)
+          (string_end)))))
+  (library_import
+    uri: (configurable_uri
+      (uri
+        (string_literal
+          (string_start)
+          (string_content)
+          (string_end))))
+    alias: (identifier))
+  (library_import
+    uri: (configurable_uri
+      (uri
+        (string_literal
+          (string_start)
+          (string_content)
+          (string_end))))
+    (combinator
+      (identifier)
+      (identifier))))
 
 ================================================================================
 Export declaration
@@ -321,13 +319,13 @@ export 'src/foo.dart';
 --------------------------------------------------------------------------------
 
 (source_file
-  (import_or_export
-    (library_export
-      uri: (configurable_uri
-        (uri
-          (string_literal
-            (string_literal_single_quotes
-              (template_chars_single_single))))))))
+  (library_export
+    uri: (configurable_uri
+      (uri
+        (string_literal
+          (string_start)
+          (string_content)
+          (string_end))))))
 
 ================================================================================
 Part directive
@@ -341,8 +339,9 @@ part 'src/detail.dart';
   (part_directive
     uri: (uri
       (string_literal
-        (string_literal_single_quotes
-          (template_chars_single_single))))))
+        (string_start)
+        (string_content)
+        (string_end)))))
 
 ================================================================================
 Library name
@@ -390,7 +389,8 @@ class Foo {
             (initialized_identifier
               name: (identifier)
               value: (string_literal
-                (string_literal_single_quotes))))))
+                (string_start)
+                (string_end))))))
       (class_member
         (declaration
           (type
@@ -424,7 +424,7 @@ class Foo {
               (field_initializer
                 name: (identifier)
                 value: (assignment_expression
-                  left: (assignable_expression
+                  left: (member_expression
                     object: (identifier)
                     property: (identifier))
                   right: (call_expression
@@ -488,24 +488,23 @@ class Foo {
               name: (identifier)))
           body: (function_body
             (record_literal
-              (record_field
-                (string_literal
-                  (string_literal_single_quotes
-                    (template_chars_single_single))))
-              (record_field
-                (decimal_integer_literal))))))
+              (string_literal
+                (string_start)
+                (string_content)
+                (string_end))
+              (decimal_integer_literal)))))
       (class_member
         (method_declaration
           (annotation
             name: (identifier)
-            (annotation_arguments
-              (annotation_open_paren)
+            (arguments
               (named_argument
                 (label
                   (identifier))
                 (string_literal
-                  (string_literal_single_quotes
-                    (template_chars_single_single))))))
+                  (string_start)
+                  (string_content)
+                  (string_end)))))
           signature: (method_signature
             (getter_signature
               return_type: (type
@@ -519,12 +518,11 @@ class Foo {
               name: (identifier)))
           body: (function_body
             (record_literal
-              (record_field
-                (string_literal
-                  (string_literal_single_quotes
-                    (template_chars_single_single))))
-              (record_field
-                (decimal_integer_literal)))))))))
+              (string_literal
+                (string_start)
+                (string_content)
+                (string_end))
+              (decimal_integer_literal))))))))
 
 ================================================================================
 Extension type with primary constructor
@@ -575,8 +573,7 @@ class Bar {}
           (type_identifier))
         (type
           (type_identifier)))
-      (annotation_arguments
-        (annotation_open_paren)))
+      (arguments))
     name: (identifier)
     body: (class_body))
   (class_declaration
@@ -586,8 +583,7 @@ class Bar {}
         (type
           (type_identifier)))
       (identifier)
-      (annotation_arguments
-        (annotation_open_paren)))
+      (arguments))
     name: (identifier)
     body: (class_body)))
 
@@ -659,7 +655,7 @@ external final int x;
 --------------------------------------------------------------------------------
 
 (source_file
-  (external_variable_declaration
+  (top_level_variable_declaration
     (external)
     (type
       (type_identifier))
@@ -703,6 +699,7 @@ void f() {
         (expression_statement
           (identifier)
           (cascade_section
+            (cascade_operator)
             (cascade_call_expression
               function: (cascade_member_expression
                 object: (cascade_null_assertion_expression

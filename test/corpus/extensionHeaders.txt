@@ -109,8 +109,9 @@ extension type const Generic<T>.named(@marker final T value,) {
             (initializers
               (initializer_list_entry
                 (assertion
-                  (equality_expression
+                  (binary_expression
                     (identifier)
+                    (equality_operator)
                     (null_literal)))))))))))
 
 ================================================================================
