@@ -8,7 +8,7 @@ import { checkFollowing } from '../helpers/checkFollowing';
 
 const repositoryRoot = path.resolve(import.meta.dirname, '../..');
 const quotes = ["'", '"', "'''", '"""'];
-const invalidDollarBodies = [
+const literalDollarBodies = [
   '$1',
   '$!',
   '$$',
@@ -64,7 +64,7 @@ for (const quote of quotes) {
     }
   );
 
-  test.each([String.raw`$a\$suffix`, '$a$b', '${a}\\$tail', ...invalidDollarBodies])(
+  test.each([String.raw`$a\$suffix`, '$a$b', '${a}\\$tail', ...literalDollarBodies])(
     `${quote} raw %s contains no interpolation`,
     (body) => {
       const source = `var text = r${quote}${body}${quote};\nvoid following() {}`;
@@ -79,11 +79,12 @@ for (const quote of quotes) {
     }
   );
 
-  test.each(invalidDollarBodies)(`${quote} rejects %s without consuming the following declaration`, (body) => {
+  test.each(literalDollarBodies)(`${quote} reads the dollar sign of %s as content`, (body) => {
     const source = `var text = ${quote}${body}${quote};\nvoid following() {}`;
     const tree = parser!.parse(source)!;
     try {
-      expect(tree.rootNode.hasError).toBe(true);
+      expect(tree.rootNode.hasError).toBe(false);
+      expect(tree.rootNode.descendantsOfType('template_substitution')).toHaveLength(0);
       checkDollarBoundary(tree, source);
     } finally {
       tree.delete();

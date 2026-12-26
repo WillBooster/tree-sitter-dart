@@ -148,7 +148,7 @@ mod tests {
                 tree.root_node().to_sexp()
             );
             assert!(node.to_sexp().contains("(parameter_type_list"));
-            assert!(!node.to_sexp().contains("(relational_expression"));
+            assert!(!node.to_sexp().contains("(binary_expression"));
         }
     }
 
@@ -330,7 +330,7 @@ mod tests {
                 .unwrap();
             assert_eq!(
                 expression.kind(),
-                "constructor_invocation",
+                "call_expression",
                 "{}",
                 tree.root_node().to_sexp()
             );

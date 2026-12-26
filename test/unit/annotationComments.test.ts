@@ -32,7 +32,7 @@ test.each(recordCases)('retains an annotated record return in %j', (source) => {
   try {
     expectRecordReturn(tree);
     const expectedArguments = source.includes('(1)') ? 1 : 0;
-    expect(tree.rootNode.descendantsOfType('annotation_arguments')).toHaveLength(expectedArguments);
+    expect(tree.rootNode.descendantsOfType('arguments')).toHaveLength(expectedArguments);
   } finally {
     tree.delete();
   }
@@ -50,7 +50,7 @@ test.each([
   const tree = parser!.parse(source)!;
   try {
     expect(tree.rootNode.hasError, tree.rootNode.toString()).toBe(false);
-    expect(tree.rootNode.descendantsOfType('annotation_arguments')).toHaveLength(1);
+    expect(tree.rootNode.descendantsOfType('arguments')).toHaveLength(1);
   } finally {
     tree.delete();
   }
@@ -71,7 +71,7 @@ test('retains a later annotation while recovering from malformed metadata', () =
     const annotation = tree.rootNode
       .descendantsOfType('annotation')
       .find((node) => node.childForFieldName('name')?.text === 'MyAnnota')!;
-    expect(annotation.descendantsOfType('annotation_arguments').map((node) => node.text)).toEqual(['(1)']);
+    expect(annotation.descendantsOfType('arguments').map((node) => node.text)).toEqual(['(1)']);
   } finally {
     tree.delete();
   }

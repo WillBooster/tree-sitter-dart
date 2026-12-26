@@ -154,12 +154,14 @@ void main() {
       (block
         (expression_statement
           (string_literal
-            (string_literal_single_quotes
-              (template_chars_single_single))))
+            (string_start)
+            (string_content)
+            (string_end)))
         (expression_statement
           (string_literal
-            (string_literal_double_quotes
-              (template_chars_double_single))))))))
+            (string_start)
+            (string_content)
+            (string_end)))))))
 
 ================================================================================
 Symbol literals
@@ -253,8 +255,9 @@ void main() {
           (set_or_map_literal
             (pair
               key: (string_literal
-                (string_literal_single_quotes
-                  (template_chars_single_single)))
+                (string_start)
+                (string_content)
+                (string_end))
               value: (decimal_integer_literal))))))))
 
 ================================================================================
@@ -330,26 +333,29 @@ void main() {
           (initialized_variable_definition
             (identifier)
             (string_literal
-              (string_literal_single_quotes
-                (template_substitution
-                  (identifier_dollar_escaped))
-                (escape_sequence)
-                (template_chars_single_single)))))
+              (string_start)
+              (template_substitution
+                (identifier_dollar_escaped))
+              (escape_sequence)
+              (string_content)
+              (string_end))))
         (local_variable_declaration
           (initialized_variable_definition
             (identifier)
             (string_literal
-              (string_literal_single_quotes
-                (escape_sequence)))))
+              (string_start)
+              (escape_sequence)
+              (string_end))))
         (local_variable_declaration
           (initialized_variable_definition
             (identifier)
             (string_literal
-              (string_literal_single_quotes
-                (template_substitution
-                  (identifier_dollar_escaped))
-                (template_substitution
-                  (identifier_dollar_escaped))))))
+              (string_start)
+              (template_substitution
+                (identifier_dollar_escaped))
+              (template_substitution
+                (identifier_dollar_escaped))
+              (string_end))))
         (expression_statement
           (call_expression
             (identifier)

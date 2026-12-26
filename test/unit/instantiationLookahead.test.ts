@@ -29,8 +29,8 @@ test.each(comparisons)('retains two relational arguments in %j', (source) => {
       .find((node) => node.childForFieldName('function')?.text === 'sink')!
       .childForFieldName('arguments')!;
     expect(argumentsNode.namedChildren.filter((node) => !node.isExtra).map((node) => node.type)).toEqual([
-      'relational_expression',
-      'relational_expression',
+      'binary_expression',
+      'binary_expression',
     ]);
   } finally {
     tree.delete();

@@ -24,8 +24,8 @@ bool same(List<int> xs) => xs.every((x) => x == 5 * 1024 * 1024);
                 (formal_parameter
                   name: (identifier)))
               body: (function_expression_body
-                (multiplicative_expression
-                  (multiplicative_expression
+                (binary_expression
+                  (binary_expression
                     (identifier)
                     (identifier))
                   (decimal_integer_literal)))))))))
@@ -38,14 +38,14 @@ bool same(List<int> xs) => xs.every((x) => x == 5 * 1024 * 1024);
             (formal_parameter
               name: (identifier)))
           body: (function_expression_body
-            (multiplicative_expression
-              (multiplicative_expression
+            (binary_expression
+              (binary_expression
                 (unary_expression
                   (prefix_operator)
                   (decimal_integer_literal))
                 (identifier))
               (parenthesized_expression
-                (additive_expression
+                (binary_expression
                   (identifier)
                   (decimal_integer_literal)))))))))
   (function_declaration
@@ -72,10 +72,11 @@ bool same(List<int> xs) => xs.every((x) => x == 5 * 1024 * 1024);
               (formal_parameter
                 name: (identifier)))
             body: (function_expression_body
-              (equality_expression
+              (binary_expression
                 (identifier)
-                (multiplicative_expression
-                  (multiplicative_expression
+                (equality_operator)
+                (binary_expression
+                  (binary_expression
                     (decimal_integer_literal)
                     (decimal_integer_literal))
                   (decimal_integer_literal))))))))))
@@ -99,8 +100,8 @@ class C extends B {
     (initialized_identifier_list
       (initialized_identifier
         name: (identifier)
-        value: (multiplicative_expression
-          (multiplicative_expression
+        value: (binary_expression
+          (binary_expression
             (identifier)
             (identifier))
           (identifier)))))
@@ -108,9 +109,9 @@ class C extends B {
     (initialized_identifier_list
       (initialized_identifier
         name: (identifier)
-        value: (multiplicative_expression
-          (multiplicative_expression
-            (multiplicative_expression
+        value: (binary_expression
+          (binary_expression
+            (binary_expression
               (identifier)
               (identifier))
             (identifier))
@@ -119,10 +120,10 @@ class C extends B {
     (initialized_identifier_list
       (initialized_identifier
         name: (identifier)
-        value: (additive_expression
+        value: (binary_expression
           (identifier)
-          (multiplicative_expression
-            (multiplicative_expression
+          (binary_expression
+            (binary_expression
               (identifier)
               (identifier))
             (identifier))))))
@@ -143,7 +144,7 @@ class C extends B {
                     (type_identifier))
                   name: (identifier)))))
           body: (function_body
-            (multiplicative_expression
-              (multiplicative_expression
+            (binary_expression
+              (binary_expression
                 (identifier))
               (identifier))))))))

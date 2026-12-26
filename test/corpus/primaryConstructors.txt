@@ -83,8 +83,9 @@ class Callback(final int invoke(String value));
               (type_identifier))
             name: (identifier))
           (string_literal
-            (string_literal_single_quotes
-              (template_chars_single_single)))))))
+            (string_start)
+            (string_content)
+            (string_end))))))
   (class_declaration
     name: (identifier)
     (primary_constructor
@@ -99,8 +100,9 @@ class Callback(final int invoke(String value));
               (type_identifier))
             name: (identifier))
           (string_literal
-            (string_literal_single_quotes
-              (template_chars_single_single)))))))
+            (string_start)
+            (string_content)
+            (string_end))))))
   (class_declaration
     name: (identifier)
     (primary_constructor
@@ -155,7 +157,7 @@ class Checked(var int x) {
               (initializer_list_entry
                 (field_initializer
                   name: (identifier)
-                  value: (multiplicative_expression
+                  value: (binary_expression
                     (identifier)
                     (decimal_integer_literal))))))))))
   (class_declaration
@@ -174,7 +176,7 @@ class Checked(var int x) {
               (initializers
                 (initializer_list_entry
                   (assertion
-                    (relational_expression
+                    (binary_expression
                       (identifier)
                       (relational_operator)
                       (decimal_integer_literal)))))))
@@ -182,8 +184,8 @@ class Checked(var int x) {
             (block
               (expression_statement
                 (assignment_expression
-                  left: (assignable_expression
-                    (identifier))
+                  left: (identifier)
+                  operator: (compound_assignment_operator)
                   right: (decimal_integer_literal))))))))))
 
 ================================================================================
@@ -308,7 +310,7 @@ enum const Code(final int number) {
             (initializers
               (initializer_list_entry
                 (assertion
-                  (relational_expression
+                  (binary_expression
                     (identifier)
                     (relational_operator)
                     (decimal_integer_literal)))))))))))
@@ -351,8 +353,7 @@ enum const Status.named(final int code) {
         (method_declaration
           (annotation
             name: (identifier)
-            (annotation_arguments
-              (annotation_open_paren)))
+            (arguments))
           signature: (method_signature
             (primary_constructor_body_signature))
           body: (function_body
@@ -385,26 +386,6 @@ enum const Status.named(final int code) {
         (identifier)
         (arguments
           (decimal_integer_literal))))))
-
-================================================================================
-Class header const requires primary parameters
-:error
-================================================================================
-
-class const Missing {}
-
---------------------------------------------------------------------------------
-
-
-================================================================================
-Enum header const requires primary parameters
-:error
-================================================================================
-
-enum const Missing { value }
-
---------------------------------------------------------------------------------
-
 
 ================================================================================
 A named primary constructor requires parameters

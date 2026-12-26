@@ -31,7 +31,7 @@ void main() {
                 (type
                   (type_identifier))
                 name: (identifier))
-              (relational_expression
+              (binary_expression
                 (identifier)
                 (relational_operator)
                 (decimal_integer_literal))
@@ -89,15 +89,11 @@ void main() {
         (local_variable_declaration
           (pattern_variable_declaration
             (record_pattern
-              (variable_pattern
-                name: (identifier))
-              (variable_pattern
-                name: (identifier)))
+              (identifier)
+              (identifier))
             (record_literal
-              (record_field
-                (decimal_integer_literal))
-              (record_field
-                (decimal_integer_literal)))))))))
+              (decimal_integer_literal)
+              (decimal_integer_literal))))))))
 
 ================================================================================
 If-case statement
@@ -128,7 +124,8 @@ void main() {
                 (type
                   (type_identifier))
                 name: (identifier))
-              (rest_pattern)))
+              (rest_pattern
+                (spread_operator))))
           consequence: (block
             (expression_statement
               (call_expression
@@ -175,11 +172,11 @@ void main() {
                     property: (identifier))
                   arguments: (arguments)))
               body: (switch_expression_case
-                (constant_pattern
-                  (identifier))
+                (identifier)
                 (string_literal
-                  (string_literal_single_quotes
-                    (template_chars_single_single)))))))))))
+                  (string_start)
+                  (string_content)
+                  (string_end))))))))))
 
 ================================================================================
 Const record pattern
@@ -206,12 +203,9 @@ void f(x) {
           condition: (identifier)
           (if_case_clause
             (constant_pattern
-              (record_field
-                (decimal_integer_literal))
-              (record_field
-                (decimal_integer_literal))
-              (record_field
-                (decimal_integer_literal))))
+              (decimal_integer_literal)
+              (decimal_integer_literal)
+              (decimal_integer_literal)))
           consequence: (block))))))
 
 ================================================================================
@@ -309,7 +303,7 @@ void main() {
                   (identifier))
                 (variable_pattern
                   name: (identifier)))
-              (relational_expression
+              (binary_expression
                 (identifier)
                 (relational_operator)
                 (identifier))
