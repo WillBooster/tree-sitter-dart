@@ -7,7 +7,6 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
-// Operator precedence levels (from Dart spec, ascending)
 const PREC = {
   CASCADE: 2,
   ASSIGNMENT: 3,
@@ -30,7 +29,7 @@ const PREC = {
 };
 
 function commaSep1(rule) {
-  return seq(rule, repeat(seq(",", rule)));
+  return sep1(rule, ",");
 }
 
 function commaSep(rule) {
@@ -38,22 +37,17 @@ function commaSep(rule) {
 }
 
 function commaSep1TrailingComma(rule) {
-  return seq(rule, repeat(seq(",", rule)), optional(","));
+  return seq(commaSep1(rule), optional(","));
 }
 
 function commaSepTrailingComma(rule) {
   return seq(repeat(seq(rule, ",")), optional(rule));
 }
 
-// Wraps a type expression with the optional `?` nullable marker.
 function nullable(rule) {
   return seq(rule, optional("?"));
 }
 
-// Produces the 5 wrapper rules shared between non-cascade and cascade postfix
-// chains: member/index/null-aware-member/null-aware-index/null-assertion.
-// `base` is the recursive postfix-chain rule name (the "object" position).
-// `prefix` is "" for non-cascade and "cascade_" for cascade variants.
 function postfixChainWrappers(base, prefix) {
   return {
     [`${prefix}member_expression`]: ($) =>
@@ -113,7 +107,6 @@ module.exports = grammar({
     $.__error_recovery,
   ],
 
-  // Two states also merge if only one of them accepts such a token, unless the other accepts a token in `unless`.
   mergeableExternals: ($) => [
     { token: $.comment, unless: [$.string_content] },
     { token: $.string_start, unless: [$.string_content] },
@@ -136,6 +129,8 @@ module.exports = grammar({
   },
 
   supertypes: ($) => [$._statement, $._literal, $._declaration, $._instantiation],
+
+  inline: ($) => [$._identifier_or_new, $._additive_operator, $._cascade_postfix_expression, $._on_part],
 
   precedences: ($) => [
     ["call", "instantiation"],
@@ -179,7 +174,6 @@ module.exports = grammar({
     [$._final_const_var_or_type],
     [$._final_const_var_or_type, $.const_object_expression],
     [$._expression],
-    [$._primary, $._assignable_expression],
     [$._primary, $.labeled_statement],
     [$._type_name],
     [$._var_or_type, $._final_var_or_type],
@@ -234,17 +228,14 @@ module.exports = grammar({
     [$._named_parameter_type, $._built_in_identifier],
     [$.declaration, $.external, $._built_in_identifier],
     [$.declaration, $._external_and_static, $._built_in_identifier],
-    [$.factory_constructor_signature, $.redirecting_factory_constructor_signature, $._built_in_identifier],
-    [$.redirecting_factory_constructor_signature, $._built_in_identifier],
-    [$._function_name, $.constructor_signature],
+    [$._factory_constructor_head, $._built_in_identifier],
+    [$._function_name, $._generative_constructor_head],
     [$._type_name, $._primary, $._function_formal_parameter],
-    [$.factory_constructor_signature, $._built_in_identifier],
     [$._assignable_expression, $._simple_formal_parameter],
     [$._primary, $.super_formal_parameter],
     [$._final_const_var_or_type, $.class_declaration, $.mixin_declaration],
     [$.class_declaration, $.mixin_declaration, $._built_in_identifier],
     [$._unary_expression, $.null_aware_index_expression],
-    [$._assignable_expression, $._postfix_expression],
     [$._type_name, $._primary, $._primary_pattern],
     [$._type_name, $._primary, $._simple_formal_parameter, $._primary_pattern],
     [$._primary, $._primary_pattern],
@@ -253,10 +244,6 @@ module.exports = grammar({
   ],
 
   rules: {
-    // ========================================================================
-    // Top-level structure
-    // ========================================================================
-
     source_file: ($) =>
       seq(
         optional($.script_tag),
@@ -267,16 +254,12 @@ module.exports = grammar({
             $.library_export,
             $.part_directive,
             $.part_of_directive,
-            $._top_level_definition,
+            $._declaration,
+            $.function_declaration,
+            $.top_level_variable_declaration,
           ),
         ),
       ),
-
-    _top_level_definition: ($) => choice($._declaration, $.function_declaration, $.top_level_variable_declaration),
-
-    // ========================================================================
-    // Library structure (Phase 9)
-    // ========================================================================
 
     script_tag: (_) => seq("#!", /[^\n\r]*/),
 
@@ -333,10 +316,6 @@ module.exports = grammar({
 
     dotted_identifier_list: ($) => seq($.identifier, repeat(seq(".", $.identifier))),
 
-    // ========================================================================
-    // Metadata / Annotations (Phase 9)
-    // ========================================================================
-
     _metadata: ($) => repeat1($.annotation),
 
     annotation: ($) =>
@@ -366,10 +345,6 @@ module.exports = grammar({
         seq($._type_name, ".", $._identifier_or_new),
         seq($._type_name, ".", $._type_name, ".", $._identifier_or_new),
       ),
-
-    // ========================================================================
-    // Types (Phase 2)
-    // ========================================================================
 
     type: ($) =>
       choice(
@@ -456,10 +431,6 @@ module.exports = grammar({
     record_type_named_field: ($) =>
       seq(optional($._metadata), $.typed_identifier),
 
-    // ========================================================================
-    // Literals (Phase 3)
-    // ========================================================================
-
     _literal: ($) =>
       choice(
         $.null_literal,
@@ -480,7 +451,6 @@ module.exports = grammar({
     true: (_) => "true",
     false: (_) => "false",
 
-    // Numeric literals (with digit separator support for Dart 3.6)
     decimal_integer_literal: (_) =>
       token(sep1(/[0-9]+/, /_+/)),
 
@@ -505,9 +475,6 @@ module.exports = grammar({
         ),
       ),
 
-    // --- Strings ---
-
-    // Adjacent strings form one literal.
     string_literal: ($) =>
       repeat1(
         seq(
@@ -530,8 +497,6 @@ module.exports = grammar({
 
     escape_sequence: (_) => escapeSequence(/[^xu]/),
 
-    // --- Symbol literals ---
-
     symbol_literal: ($) =>
       prec.right(
         seq(
@@ -546,8 +511,6 @@ module.exports = grammar({
           ),
         ),
       ),
-
-    // --- Collection literals ---
 
     list_literal: ($) =>
       seq(
@@ -609,8 +572,6 @@ module.exports = grammar({
         field("body", $._element),
       ),
 
-    // --- Record literals ---
-
     record_literal: ($) =>
       seq(optional("const"), $._record_literal_no_const),
 
@@ -625,10 +586,6 @@ module.exports = grammar({
         ),
         ")",
       ),
-
-    // ========================================================================
-    // Expressions (Phase 4)
-    // ========================================================================
 
     _expression: ($) =>
       choice(
@@ -660,11 +617,7 @@ module.exports = grammar({
         $._unary_expression,
       ),
 
-    // --- Throw ---
-
     throw_expression: ($) => seq("throw", field("value", $._expression)),
-
-    // --- Assignment ---
 
     assignment_expression: ($) =>
       assignmentExpression($, $._expression),
@@ -680,8 +633,6 @@ module.exports = grammar({
         $.null_aware_index_expression,
       ),
 
-    // --- Conditional ---
-
     conditional_expression: ($) =>
       prec.left(
         PREC.CONDITIONAL,
@@ -694,8 +645,6 @@ module.exports = grammar({
           field("alternative", $._expression_without_cascade),
         ),
       ),
-
-    // --- Binary ---
 
     binary_expression: ($) =>
       choice(
@@ -716,8 +665,6 @@ module.exports = grammar({
 
     relational_operator: ($) => choice("<", ">", $._less_or_equal, ">="),
 
-    // --- Type test/cast ---
-
     type_test_expression: ($) =>
       prec(PREC.RELATIONAL, seq($._real_expression, $.type_test)),
 
@@ -736,8 +683,6 @@ module.exports = grammar({
 
     _multiplicative_operator: ($) => choice("*", "/", "%", alias($._integer_division, "~/")),
 
-    // --- Unary ---
-
     _unary_expression: ($) =>
       prec(
         PREC.UNARY_PREFIX,
@@ -748,10 +693,8 @@ module.exports = grammar({
       prec(
         PREC.UNARY_PREFIX,
         choice(
-          seq($.prefix_operator, $._unary_expression),
-          seq($.negate_operator, $._unary_expression),
+          seq(choice($.prefix_operator, $.negate_operator, $.increment_operator), $._unary_expression),
           $.await_expression,
-          seq($.increment_operator, $._assignable_expression),
         ),
       ),
 
@@ -760,8 +703,6 @@ module.exports = grammar({
     negate_operator: (_) => "!",
 
     await_expression: ($) => seq("await", $._unary_expression),
-
-    // --- Postfix ---
 
     _postfix_expression: ($) =>
       choice(
@@ -777,9 +718,7 @@ module.exports = grammar({
       ),
 
     postfix_expression: ($) =>
-      prec.right(
-        seq(field("argument", $._assignable_expression), $.increment_operator),
-      ),
+      seq(field("argument", $._postfix_expression), $.increment_operator),
 
     call_expression: ($) =>
       prec.dynamic(1, prec("call",
@@ -803,8 +742,6 @@ module.exports = grammar({
       seq("<", commaSep1($.type), alias($._instantiation_close, ">")),
 
     ...postfixChainWrappers("_postfix_expression", ""),
-
-    // --- Cascade ---
 
     cascade_section: ($) =>
       prec.left(
@@ -833,16 +770,6 @@ module.exports = grammar({
         $.identifier,
       ),
 
-    // cascade_call_expression keeps `optional(type_arguments)` inline because
-    // there's no `cascade_instantiation_expression` - bare `..foo<int>` (cascade
-    // tearoff) isn't valid Dart, so the `<` fork that forced the call/instantiation
-    // split on the non-cascade side doesn't apply here.
-    //
-    // The simple `..foo()` / `..foo<T>()` form exposes the method name as
-    // `property:` directly (mirroring `member_expression` and
-    // `cascade_member_expression`), so consumers don't need an extra hop
-    // through `cascade_selector`. Chained forms (e.g. `..foo().bar()`) keep
-    // the `function:` field for the more complex tail.
     cascade_call_expression: ($) =>
       prec.left(
         PREC.UNARY_POSTFIX,
@@ -861,8 +788,6 @@ module.exports = grammar({
       ),
 
     ...postfixChainWrappers("_cascade_postfix_expression", "cascade_"),
-
-    // --- Primary expressions ---
 
     _primary: ($) =>
       choice(
@@ -921,7 +846,6 @@ module.exports = grammar({
 
     const_object_expression: ($) => seq("const", $._constructor_call),
 
-    // Dot shorthand syntax (Dart 3.10+)
     static_member_shorthand: ($) =>
       prec.dynamic(-1,
         choice(
@@ -931,18 +855,12 @@ module.exports = grammar({
         ),
       ),
 
-    // --- Arguments ---
-
     arguments: ($) => seq("(", optional($._argument_list), ")"),
 
     _argument_list: ($) =>
       prec.right(commaSep1TrailingComma(choice($.named_argument, $._expression))),
 
     named_argument: ($) => seq($.label, $._expression),
-
-    // ========================================================================
-    // Formal Parameters (Phase 5)
-    // ========================================================================
 
     _formal_parameter_part: ($) =>
       seq(optional($.type_parameters), $.formal_parameter_list),
@@ -967,9 +885,10 @@ module.exports = grammar({
       seq($.formal_parameter, optional(seq("=", $._expression))),
 
     _default_named_parameter: ($) =>
+      seq(optional($._metadata), optional("required"), $._named_parameter),
+
+    _named_parameter: ($) =>
       seq(
-        optional($._metadata),
-        optional("required"),
         alias($._unannotated_formal_parameter, $.formal_parameter),
         optional(seq(choice("=", ":"), $._expression)),
       ),
@@ -1005,26 +924,13 @@ module.exports = grammar({
       ),
 
     constructor_param: ($) =>
-      seq(
-        optional($._final_const_var_or_type),
-        "this",
-        ".",
-        $.identifier,
-        optional(seq($._formal_parameter_part, optional("?"))),
-      ),
+      seq(optional($._final_const_var_or_type), "this", $._formal_parameter_selector),
 
     super_formal_parameter: ($) =>
-      seq(
-        optional($._final_const_var_or_type),
-        "super",
-        ".",
-        $.identifier,
-        optional(seq($._formal_parameter_part, optional("?"))),
-      ),
+      seq(optional($._final_const_var_or_type), "super", $._formal_parameter_selector),
 
-    // ========================================================================
-    // Statements (Phase 6)
-    // ========================================================================
+    _formal_parameter_selector: ($) =>
+      seq(".", $.identifier, optional(seq($._formal_parameter_part, optional("?")))),
 
     _statement: ($) =>
       choice(
@@ -1085,8 +991,6 @@ module.exports = grammar({
 
     labeled_statement: ($) => seq($.identifier, ":", $._statement),
 
-    // --- Control flow ---
-
     if_statement: ($) =>
       prec.right(seq(
         "if",
@@ -1141,8 +1045,6 @@ module.exports = grammar({
         ";",
       ),
 
-    // --- Switch ---
-
     switch_statement: ($) =>
       seq(
         "switch",
@@ -1180,8 +1082,6 @@ module.exports = grammar({
     switch_expression_case: ($) =>
       seq($._guarded_pattern, "=>", $._expression),
 
-    // --- Exception handling ---
-
     try_statement: ($) =>
       seq(
         "try",
@@ -1205,8 +1105,6 @@ module.exports = grammar({
 
     finally_clause: ($) => seq("finally", $.block),
 
-    // --- Jump statements ---
-
     break_statement: ($) => seq("break", optional($.identifier), ";"),
 
     continue_statement: ($) => seq("continue", optional($.identifier), ";"),
@@ -1219,16 +1117,10 @@ module.exports = grammar({
 
     yield_each_statement: ($) => seq("yield", "*", $._expression, ";"),
 
-    // --- Assert ---
-
     assert_statement: ($) => seq($.assertion, ";"),
 
     assertion: ($) =>
       seq("assert", "(", $._expression, optional(seq(",", $._expression)), optional(","), ")"),
-
-    // ========================================================================
-    // Function signatures and bodies (Phase 7)
-    // ========================================================================
 
     function_signature: ($) =>
       seq(
@@ -1237,7 +1129,6 @@ module.exports = grammar({
         field("parameters", $._formal_parameter_part),
       ),
 
-    // All built-in identifiers can be used as function/method names
     _function_name: ($) => $.identifier,
 
     getter_signature: ($) =>
@@ -1259,10 +1150,6 @@ module.exports = grammar({
 
     native: ($) => seq("native", optional($.string_literal), ";"),
 
-    // ========================================================================
-    // Declarations and class members (Phase 7)
-    // ========================================================================
-
     _declaration: ($) =>
       prec(
         1,
@@ -1276,8 +1163,6 @@ module.exports = grammar({
         ),
       ),
 
-    // --- Type helpers ---
-
     _final_const_var_or_type: ($) =>
       choice(
         seq(optional("late"), "final", optional($.type)),
@@ -1289,8 +1174,6 @@ module.exports = grammar({
       choice($.type, seq("var", optional($.type))),
 
     _final_var_or_type: ($) => choice("var", "final", seq(optional("final"), $.type)),
-
-    // --- Class members ---
 
     method_signature: ($) =>
       choice(
@@ -1333,26 +1216,29 @@ module.exports = grammar({
 
     _external_and_static: ($) => seq($.external, optional("static")),
 
-    // --- Constructors ---
-
     constructor_signature: ($) =>
-      seq(
-        generativeConstructorHead($),
-        field("parameters", $.formal_parameter_list),
-      ),
+      seq($._generative_constructor_head, field("parameters", $.formal_parameter_list)),
 
     constant_constructor_signature: ($) =>
-      seq(
-        "const",
-        generativeConstructorHead($),
-        field("parameters", $.formal_parameter_list),
+      seq("const", $._generative_constructor_head, field("parameters", $.formal_parameter_list)),
+
+    _generative_constructor_head: ($) =>
+      choice(
+        constructorName($),
+        seq("new", optional(field("name", $.identifier))),
       ),
 
     factory_constructor_signature: ($) =>
-      seq(factoryConstructorHead($), field("parameters", $.formal_parameter_list)),
+      seq($._factory_constructor_head, field("parameters", $.formal_parameter_list)),
 
     redirecting_factory_constructor_signature: ($) =>
-      seq(optional("const"), factoryConstructorHead($), $._factory_redirection),
+      seq(optional("const"), $._factory_constructor_head, $._factory_redirection),
+
+    _factory_constructor_head: ($) =>
+      choice(
+        seq("factory", constructorName($)),
+        prec.dynamic(1, "factory"),
+      ),
 
     _factory_redirection: ($) =>
       seq(
@@ -1379,8 +1265,6 @@ module.exports = grammar({
         field("value", $._expression),
       ),
 
-    // --- Operators ---
-
     operator_signature: ($) =>
       seq(
         optional(field("return_type", $.type)),
@@ -1401,19 +1285,11 @@ module.exports = grammar({
         "&",
       ),
 
-    // --- Field helpers ---
-
     initialized_identifier_list: ($) =>
       commaSep1($.initialized_identifier),
 
     initialized_identifier: ($) =>
       seq(field("name", $.identifier), optional(seq("=", field("value", $._expression)))),
-
-    // ========================================================================
-    // Top-level declarations (Phase 8)
-    // ========================================================================
-
-    // --- Classes ---
 
     class_declaration: ($) =>
       seq(
@@ -1425,7 +1301,10 @@ module.exports = grammar({
       ),
 
     _class_definition: ($) =>
-      seq(primaryConstructorHeader($, field("type_parameters", $.type_parameters)), $._class_tail),
+      seq($._type_header, optional($.primary_constructor), $._class_tail),
+
+    _type_header: ($) =>
+      seq(optional("const"), field("name", $.identifier), optional(field("type_parameters", $.type_parameters))),
 
     _class_tail: ($) => seq(optional(field("superclass", $.superclass)), $._interfaces_and_body),
 
@@ -1482,8 +1361,6 @@ module.exports = grammar({
     mixin_application: ($) =>
       seq($.type, $.mixins, optional($.interfaces)),
 
-    // --- Mixins ---
-
     mixin_declaration: ($) =>
       seq(
         optional($._metadata),
@@ -1499,8 +1376,6 @@ module.exports = grammar({
         optional(seq("on", commaSep1($.type))),
         $._interfaces_and_body,
       ),
-
-    // --- Extensions ---
 
     extension_declaration: ($) =>
       seq(
@@ -1518,24 +1393,22 @@ module.exports = grammar({
         choice(field("body", $.class_body), ";"),
       ),
 
-    // --- Extension types (Dart 3.3) ---
-
     extension_type_declaration: ($) =>
       seq(
         optional($._metadata),
         "extension",
         "type",
-        primaryConstructorHeader($, field("type_parameters", $.type_parameters), true),
+        $._type_header,
+        $.primary_constructor,
         $._interfaces_and_body,
       ),
-
-    // --- Enums (enhanced, Dart 2.17) ---
 
     enum_declaration: ($) =>
       seq(
         optional($._metadata),
         "enum",
-        primaryConstructorHeader($, $.type_parameters),
+        $._type_header,
+        optional($.primary_constructor),
         $._enum_tail,
       ),
 
@@ -1564,8 +1437,6 @@ module.exports = grammar({
     _enum_arguments: ($) =>
       seq(optional($.type_arguments), optional(seq(".", choice($.identifier, "new"))), $.arguments),
 
-    // --- Typedefs ---
-
     type_alias: ($) =>
       seq(optional($._metadata), "typedef", $._type_alias_definition),
 
@@ -1586,20 +1457,13 @@ module.exports = grammar({
     top_level_variable_declaration: ($) =>
       seq(optional($._metadata), optional($.external), $._final_const_var_or_type, $.initialized_identifier_list, ";"),
 
-    // ========================================================================
-    // Patterns (Phase 10 - Dart 3.0)
-    // ========================================================================
-
     _guarded_pattern: ($) =>
       seq($._pattern, optional(seq("when", $._expression))),
 
-    _pattern: ($) => $._logical_or_pattern,
-
-    _logical_or_pattern: ($) =>
-      seq($._logical_and_pattern, repeat(seq($.or_operator, $._logical_and_pattern))),
+    _pattern: ($) => sep1($._logical_and_pattern, $.or_operator),
 
     _logical_and_pattern: ($) =>
-      seq($._relational_pattern, repeat(seq($.and_operator, $._relational_pattern))),
+      sep1($._relational_pattern, $.and_operator),
 
     _relational_pattern: ($) =>
       prec(
@@ -1607,16 +1471,11 @@ module.exports = grammar({
         choice(
           // Dart allows no cascade here, but accepting one lets these parse states merge with those of other expressions.
           seq(choice($.relational_operator, $.equality_operator), $._real_expression, repeat($.cascade_section)),
-          $._unary_pattern,
+          $.cast_pattern,
+          $.null_check_pattern,
+          $.null_assert_pattern,
+          $._primary_pattern,
         ),
-      ),
-
-    _unary_pattern: ($) =>
-      choice(
-        $.cast_pattern,
-        $.null_check_pattern,
-        $.null_assert_pattern,
-        $._primary_pattern,
       ),
 
     _primary_pattern: ($) =>
@@ -1710,18 +1569,12 @@ module.exports = grammar({
 
     pattern_assignment: ($) => seq($._outer_pattern, "=", $._expression),
 
-    // ========================================================================
-    // Identifiers and helpers
-    // ========================================================================
-
     _identifier_or_new: ($) => choice($.identifier, "new"),
 
     label: ($) => seq($.identifier, ":"),
 
-    // The raw regex for word-like tokens - used as the `word` rule
     _name: (_) => /[a-zA-Z_$][\w$]*/,
 
-    // Dart built-in identifiers (category 2) and context keywords (category 3)
     _built_in_identifier: (_) =>
       choice(
         // Category 2: built-in identifiers
@@ -1751,23 +1604,8 @@ function constantShorthand($) {
   return seq("const", ".", choice($.identifier, "new"), $.arguments);
 }
 
-function generativeConstructorHead($) {
-  return choice(
-    field("name", seq($.identifier, optional(seq(".", $._identifier_or_new)))),
-    seq("new", optional(field("name", $.identifier))),
-  );
-}
-
-function factoryConstructorHead($) {
-  return choice(
-    seq("factory", field("name", seq($.identifier, optional(seq(".", $._identifier_or_new))))),
-    prec.dynamic(1, "factory"),
-  );
-}
-
-function primaryConstructorHeader($, typeParameters, constructorRequired = false) {
-  const name = seq(field("name", $.identifier), optional(typeParameters));
-  return seq(optional("const"), name, constructorRequired ? $.primary_constructor : optional($.primary_constructor));
+function constructorName($) {
+  return field("name", seq($.identifier, optional(seq(".", $._identifier_or_new))));
 }
 
 function sep1(rule, separator) {

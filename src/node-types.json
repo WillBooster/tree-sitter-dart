@@ -2844,6 +2844,16 @@
             "named": true
           }
         ]
+      },
+      "type_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_parameters",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
@@ -2864,10 +2874,6 @@
         },
         {
           "type": "primary_constructor",
-          "named": true
-        },
-        {
-          "type": "type_parameters",
           "named": true
         }
       ]
@@ -9639,6 +9645,22 @@
         "required": true,
         "types": [
           {
+            "type": "_instantiation",
+            "named": true
+          },
+          {
+            "type": "_literal",
+            "named": true
+          },
+          {
+            "type": "call_expression",
+            "named": true
+          },
+          {
+            "type": "function_expression",
+            "named": true
+          },
+          {
             "type": "identifier",
             "named": true
           },
@@ -9647,7 +9669,15 @@
             "named": true
           },
           {
+            "type": "instantiation_expression",
+            "named": true
+          },
+          {
             "type": "member_expression",
+            "named": true
+          },
+          {
+            "type": "null_assertion_expression",
             "named": true
           },
           {
@@ -9657,6 +9687,30 @@
           {
             "type": "null_aware_member_expression",
             "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "postfix_expression",
+            "named": true
+          },
+          {
+            "type": "static_member_shorthand",
+            "named": true
+          },
+          {
+            "type": "super",
+            "named": false
+          },
+          {
+            "type": "switch_expression",
+            "named": true
+          },
+          {
+            "type": "this",
+            "named": false
           }
         ]
       }
