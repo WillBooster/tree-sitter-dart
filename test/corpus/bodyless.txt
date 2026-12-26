@@ -220,7 +220,10 @@ void afterError() {}
 (source_file
   (class_declaration
     name: (identifier)
-    (ERROR))
+    superclass: (superclass
+      type: (type
+        (type_identifier
+          (MISSING _name)))))
   (class_declaration
     name: (identifier))
   (function_declaration
