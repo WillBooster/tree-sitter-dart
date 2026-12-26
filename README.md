@@ -39,7 +39,8 @@ Known differences from upstream's 0.2.0 parser include:
   plain expression node without an `assignable_expression` around it.
 - A bare name in a pattern is an `identifier`, whether it declares a variable or refers to a constant.
 - Top-level functions, getters, and setters are `function_declaration` nodes, and variables are
-  `top_level_variable_declaration` nodes, with or without `external`.
+  `top_level_variable_declaration` nodes, with or without `external`. They have no `modifier` or `type` field:
+  `external` and the type of the variables are child nodes, and `final`, `const`, and `late` are anonymous tokens.
 - `library_import` and `library_export` nodes are children of `source_file`, and an import holds its `uri`, `alias`, and
   `combinator` nodes without an `import_specification` around them.
 - Annotations hold their arguments in an `arguments` node, and named fields of a record literal are `named_argument`
