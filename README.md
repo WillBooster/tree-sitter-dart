@@ -32,14 +32,18 @@ Known differences from upstream's 0.2.0 parser include:
   syntax does not tell a library prefix from a class.
 - `async*` and `sync*` are two tokens, a keyword and `*`.
 - All binary operators except `as` and `is` form a `binary_expression`; `compound_assignment_operator`,
-  `equality_operator`, `if_null_operator`, `and_operator`, `or_operator`, `increment_operator`, `cascade_operator`, and
-  `spread_operator` are named nodes.
+  `equality_operator`, `if_null_operator`, `and_operator`, `or_operator`, `shift_operator`, `increment_operator`,
+  `cascade_operator`, and `spread_operator` are named nodes.
 - A `string_literal` holds `string_start`, `string_content`, and `string_end` nodes for every kind of quotes.
 - `C.new` is a `member_expression`, and `C<int>.new()` is a `call_expression`. The left side of an assignment is a
   plain expression node without an `assignable_expression` around it.
 - A bare name in a pattern is an `identifier`, whether it declares a variable or refers to a constant.
 - Top-level functions, getters, and setters are `function_declaration` nodes, and variables are
   `top_level_variable_declaration` nodes, with or without `external`.
+- `library_import` and `library_export` nodes are children of `source_file`, and an import holds its `uri`, `alias`, and
+  `combinator` nodes without an `import_specification` around them.
+- Annotations hold their arguments in an `arguments` node, and named fields of a record literal are `named_argument`
+  nodes. The body of an extension is a `class_body`.
 - Error recovery on invalid input can differ from upstream. For example, a block comment without `*/` extends to the end
   of the input.
 - A NUL character in a line comment or between tokens parses as ordinary text, where upstream's lexer reports an error.
