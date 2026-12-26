@@ -8359,7 +8359,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_enum_header"
+          "name": "_type_header"
         },
         {
           "type": "CHOICE",
@@ -8376,43 +8376,6 @@
         {
           "type": "SYMBOL",
           "name": "_enum_tail"
-        }
-      ]
-    },
-    "_enum_header": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "STRING",
-              "value": "const"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "FIELD",
-          "name": "name",
-          "content": {
-            "type": "SYMBOL",
-            "name": "identifier"
-          }
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "type_parameters"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
         }
       ]
     },

@@ -1303,7 +1303,8 @@ module.exports = grammar({
     _class_definition: ($) =>
       seq($._type_header, optional($.primary_constructor), $._class_tail),
 
-    _type_header: ($) => typeHeader($, field("type_parameters", $.type_parameters)),
+    _type_header: ($) =>
+      seq(optional("const"), field("name", $.identifier), optional(field("type_parameters", $.type_parameters))),
 
     _class_tail: ($) => seq(optional(field("superclass", $.superclass)), $._interfaces_and_body),
 
@@ -1406,12 +1407,10 @@ module.exports = grammar({
       seq(
         optional($._metadata),
         "enum",
-        $._enum_header,
+        $._type_header,
         optional($.primary_constructor),
         $._enum_tail,
       ),
-
-    _enum_header: ($) => typeHeader($, $.type_parameters),
 
     _enum_tail: ($) =>
       seq(
@@ -1607,10 +1606,6 @@ function constantShorthand($) {
 
 function constructorName($) {
   return field("name", seq($.identifier, optional(seq(".", $._identifier_or_new))));
-}
-
-function typeHeader($, typeParameters) {
-  return seq(optional("const"), field("name", $.identifier), optional(typeParameters));
 }
 
 function sep1(rule, separator) {
