@@ -897,8 +897,6 @@ module.exports = grammar({
     _function_primary_body: ($) =>
       seq(optional($._block_modifier), $.block),
 
-    // Hidden supertype of the constructions with `new` or `const`. A construction without a keyword is a call_expression,
-    // since the syntax does not tell it from a call.
     _instantiation: ($) =>
       choice($.new_expression, $.const_object_expression),
 
