@@ -13,8 +13,8 @@ Dart grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), fork
 to its authors and contributors. This is not an official release of that project.
 
 This fork extends upstream's version 0.2.0 grammar, uses an external scanner, and generates the parser with the
-[WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser uses ABI `0x57420017`,
-which requires a WillBooster runtime at version 60.0.3 or later. This package is tested with 61.0.5.
+[WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser uses ABI `0x57420018`,
+which requires a WillBooster runtime at version 62.0.3 or later. This package is tested with 62.0.7.
 
 ## Differences from upstream's parser
 
@@ -63,11 +63,11 @@ recovery produces may change; such changes are released as new major versions.
 ## Usage
 
 The npm package ships `tree-sitter-dart.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 60.0.3 or later, which runs in Node.js, Bun, browsers, and Cloudflare Workers.
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 62.0.3 or later, which runs in Node.js, Bun, browsers, and Cloudflare Workers.
 Install the grammar and its runtime together:
 
 ```sh
-npm install @willbooster/tree-sitter-dart @willbooster/web-tree-sitter@61.0.5
+npm install @willbooster/tree-sitter-dart @willbooster/web-tree-sitter@62.0.7
 ```
 
 In Node.js and Bun, load the grammar from its path:
@@ -116,7 +116,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with:
 
 ```sh
-cargo add willbooster-tree-sitter@61.0.5 --rename tree-sitter
+cargo add willbooster-tree-sitter@62.0.7 --rename tree-sitter
 cargo add willbooster-tree-sitter-dart --rename tree-sitter-dart
 ```
 
