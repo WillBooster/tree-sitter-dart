@@ -130,7 +130,17 @@ module.exports = grammar({
 
   supertypes: ($) => [$._statement, $._literal, $._declaration, $._instantiation],
 
-  inline: ($) => [$._built_in_identifier, $._identifier_or_new, $._additive_operator, $._cascade_postfix_expression, $._on_part],
+  inline: ($) => [
+    $._built_in_identifier,
+    $._identifier_or_new,
+    $._element,
+    $._assignment_operator,
+    $._multiplicative_operator,
+    $._postfix_expression,
+    $._cascade_postfix_expression,
+    $._on_part,
+    $._outer_pattern,
+  ],
 
   precedences: ($) => [
     ["call", "instantiation"],
