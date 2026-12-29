@@ -60,6 +60,8 @@ clone localsend https://github.com/localsend/localsend 0b4639adc39535ced99478feb
   /app/lib/ '!/app/lib/gen/' '!*.g.dart' '!*.freezed.dart' # Apache-2.0
 clone go-router https://github.com/flutter/packages 718029c2da10424d8efb8dc7ca5113157ade93a6 \
   /packages/go_router/lib/ # BSD-3-Clause
+clone recipe-app https://github.com/md-siam/recipe_app 9d996d2e6b66c0ab9024a4664909553f0802665b \
+  /lib/models/recipe_model.dart # MIT
 
 files=$(mktemp)
 output=$(mktemp)

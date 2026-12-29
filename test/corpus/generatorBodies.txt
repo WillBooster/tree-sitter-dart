@@ -36,3 +36,46 @@ var i = () sync * {};
           (formal_parameter_list)
           (function_expression_body
             (block)))))))
+
+================================================================================
+Assignments to yield in a synchronous body and generator statements
+================================================================================
+
+f() {
+  var yield = 0;
+  yield = 1;
+}
+g() sync* {
+  yield (1);
+  yield* [2];
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (function_signature
+      (identifier)
+      (formal_parameter_list))
+    (function_body
+      (block
+        (local_variable_declaration
+          (initialized_variable_definition
+            (identifier)
+            (decimal_integer_literal)))
+        (expression_statement
+          (assignment_expression
+            (identifier)
+            (decimal_integer_literal))))))
+  (function_declaration
+    (function_signature
+      (identifier)
+      (formal_parameter_list))
+    (function_body
+      (block
+        (yield_statement
+          (parenthesized_expression
+            (decimal_integer_literal)))
+        (yield_each_statement
+          (list_literal
+            (decimal_integer_literal)))))))
