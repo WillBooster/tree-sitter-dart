@@ -150,6 +150,7 @@ module.exports = grammar({
   ],
 
   conflicts: ($) => [
+    [$.await_expression, $._await_name],
     [$._type_name, $._qualified_constructor],
     [$.function_type, $.record_type_field, $._var_or_type],
     [$.record_type_field, $._var_or_type],
@@ -971,9 +972,8 @@ module.exports = grammar({
 
     initialized_variable_definition: ($) =>
       seq(
-        $._declared_identifier,
-        optional(seq("=", field("value", $._expression))),
-        repeat(seq(",", $.initialized_identifier)),
+        initializedIdentifier($._declared_identifier, $._expression),
+        repeat(seq(",", alias($._local_initialized_identifier, $.initialized_identifier))),
       ),
 
     local_function_declaration: ($) =>
@@ -1253,7 +1253,7 @@ module.exports = grammar({
         optional(seq("this", ".")),
         field("name", $.identifier),
         "=",
-        field("value", $._expression),
+        field("value", $._initializer_value),
       ),
 
     operator_signature: ($) =>
@@ -1279,8 +1279,17 @@ module.exports = grammar({
     initialized_identifier_list: ($) =>
       commaSep1($.initialized_identifier),
 
-    initialized_identifier: ($) =>
-      seq(field("name", $.identifier), optional(seq("=", field("value", $._expression)))),
+    initialized_identifier: ($) => initializedIdentifier(field("name", $.identifier), $._initializer_value),
+
+    _local_initialized_identifier: ($) => initializedIdentifier(field("name", $.identifier), $._expression),
+
+    _initializer_value: ($) =>
+      choice($._expression, alias($._await_call, $.call_expression)),
+
+    _await_call: ($) =>
+      seq(field("function", alias($._await_name, $.identifier)), field("arguments", $.arguments)),
+
+    _await_name: (_) => prec.dynamic(1, "await"),
 
     class_declaration: ($) =>
       seq(
@@ -1599,6 +1608,10 @@ function constantShorthand($) {
 
 function constructorName($) {
   return field("name", seq($.identifier, optional(seq(".", $._identifier_or_new))));
+}
+
+function initializedIdentifier(name, value) {
+  return seq(name, optional(seq("=", field("value", value))));
 }
 
 function sep1(rule, separator) {
