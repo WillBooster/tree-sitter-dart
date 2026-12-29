@@ -9831,8 +9831,17 @@
           "type": "PREC",
           "value": -1,
           "content": {
-            "type": "STRING",
-            "value": "await"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "await"
+              },
+              {
+                "type": "STRING",
+                "value": "yield"
+              }
+            ]
           }
         },
         {

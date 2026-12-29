@@ -1573,14 +1573,12 @@ module.exports = grammar({
 
     _built_in_identifier: (_) =>
       choice(
-        // Category 2: built-in identifiers
         "abstract", "as", "covariant", "deferred",
         "export", "external", "factory", "Function", "get", "implements",
         "import", "interface", "late", "library", "mixin",
         "operator", "part", "required", "set", "show",
         "static", "typedef",
-        // Category 3: context keywords
-        prec(-1, "await"), "hide", "native", "on", "sealed", "when", "base", "type",
+        prec(-1, choice("await", "yield")), "hide", "native", "on", "sealed", "when", "base", "type",
       ),
 
     identifier: ($) => choice($._name, prec.dynamic(-1, $._built_in_identifier)),
