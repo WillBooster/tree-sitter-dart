@@ -28,6 +28,9 @@ const PREC = {
   TYPE_IDENTIFIER: 19,
 };
 
+const decimalDigits = /[0-9][0-9_]*/;
+const exponent = seq(/[eE]/, optional(choice("-", "+")), decimalDigits);
+
 function commaSep1(rule) {
   return sep1(rule, ",");
 }
@@ -461,29 +464,15 @@ module.exports = grammar({
     true: (_) => "true",
     false: (_) => "false",
 
-    decimal_integer_literal: (_) =>
-      token(sep1(/[0-9]+/, /_+/)),
+    decimal_integer_literal: (_) => decimalDigits,
 
-    hex_integer_literal: (_) =>
-      token(seq(choice("0x", "0X"), sep1(/[A-Fa-f0-9]+/, /_+/))),
+    hex_integer_literal: (_) => /0[xX][a-fA-F0-9][a-fA-F0-9_]*/,
 
     decimal_floating_point_literal: (_) =>
-      token(
-        choice(
-          seq(
-            sep1(/[0-9]+/, /_+/),
-            ".",
-            sep1(/[0-9]+/, /_+/),
-            optional(seq(/[eE]/, optional(choice("-", "+")), sep1(/[0-9]+/, /_+/))),
-          ),
-          seq(
-            ".",
-            sep1(/[0-9]+/, /_+/),
-            optional(seq(/[eE]/, optional(choice("-", "+")), sep1(/[0-9]+/, /_+/))),
-          ),
-          seq(sep1(/[0-9]+/, /_+/), /[eE]/, optional(choice("-", "+")), sep1(/[0-9]+/, /_+/)),
-        ),
-      ),
+      token(choice(
+        seq(optional(decimalDigits), ".", decimalDigits, optional(exponent)),
+        seq(decimalDigits, exponent),
+      )),
 
     string_literal: ($) =>
       repeat1(

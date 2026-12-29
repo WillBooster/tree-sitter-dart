@@ -6,6 +6,7 @@ void main() {
   0;
   42;
   1000;
+  1_000__000;
 }
 
 --------------------------------------------------------------------------------
@@ -19,6 +20,8 @@ void main() {
       parameters: (formal_parameter_list))
     body: (function_body
       (block
+        (expression_statement
+          (decimal_integer_literal))
         (expression_statement
           (decimal_integer_literal))
         (expression_statement
@@ -34,6 +37,7 @@ void main() {
   0x0;
   0xFF;
   0XDEAD;
+  0xAB_cd;
 }
 
 --------------------------------------------------------------------------------
@@ -47,6 +51,8 @@ void main() {
       parameters: (formal_parameter_list))
     body: (function_body
       (block
+        (expression_statement
+          (hex_integer_literal))
         (expression_statement
           (hex_integer_literal))
         (expression_statement
@@ -63,6 +69,8 @@ void main() {
   .5;
   1e10;
   1.5e-3;
+  .5_0E+1_0;
+  1_2e3_4;
 }
 
 --------------------------------------------------------------------------------
@@ -76,6 +84,10 @@ void main() {
       parameters: (formal_parameter_list))
     body: (function_body
       (block
+        (expression_statement
+          (decimal_floating_point_literal))
+        (expression_statement
+          (decimal_floating_point_literal))
         (expression_statement
           (decimal_floating_point_literal))
         (expression_statement
