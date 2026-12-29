@@ -62,6 +62,8 @@ clone go-router https://github.com/flutter/packages 718029c2da10424d8efb8dc7ca51
   /packages/go_router/lib/ # BSD-3-Clause
 clone recipe-app https://github.com/md-siam/recipe_app 9d996d2e6b66c0ab9024a4664909553f0802665b \
   /lib/models/recipe_model.dart # MIT
+clone elemental https://github.com/tim-smart/elemental f39d81b16fa48b7927bfe225ee646673224ce4aa \
+  /packages/elemental/lib/src/zio/deferred.dart # MIT
 
 files=$(mktemp)
 output=$(mktemp)

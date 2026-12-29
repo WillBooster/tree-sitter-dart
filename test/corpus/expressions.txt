@@ -913,3 +913,73 @@ Future<void> main() async {
             (await_expression
               (parenthesized_expression
                 (identifier)))))))))
+
+================================================================================
+Calls to await in field and top-level initializers and an async local declaration
+================================================================================
+
+class Box {
+  final a;
+  Box() : a = await(1);
+  late final b = await();
+}
+final c = await();
+f() async {
+  var x = 1, y = await (x);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (class_declaration
+    name: (identifier)
+    body: (class_body
+      (class_member
+        (declaration
+          (initialized_identifier_list
+            (initialized_identifier
+              name: (identifier)))))
+      (class_member
+        (declaration
+          (constructor_signature
+            name: (identifier)
+            parameters: (formal_parameter_list))
+          (initializers
+            (initializer_list_entry
+              (field_initializer
+                name: (identifier)
+                value: (call_expression
+                  function: (identifier)
+                  arguments: (arguments
+                    (decimal_integer_literal))))))))
+      (class_member
+        (declaration
+          (initialized_identifier_list
+            (initialized_identifier
+              name: (identifier)
+              value: (call_expression
+                function: (identifier)
+                arguments: (arguments))))))))
+  (top_level_variable_declaration
+    (initialized_identifier_list
+      (initialized_identifier
+        name: (identifier)
+        value: (call_expression
+          function: (identifier)
+          arguments: (arguments)))))
+  (function_declaration
+    signature: (function_signature
+      name: (identifier)
+      parameters: (formal_parameter_list))
+    body: (function_body
+      (block
+        (local_variable_declaration
+          (initialized_variable_definition
+            name: (identifier)
+            value: (decimal_integer_literal)
+            (initialized_identifier
+              name: (identifier)
+              value: (unary_expression
+                (await_expression
+                  (parenthesized_expression
+                    (identifier)))))))))))
