@@ -1,8 +1,8 @@
 //! This crate provides Dart language support for the [tree-sitter] parsing library.
 //!
-//! The parser uses ABI `0x57420018`, which requires [`willbooster-tree-sitter`] version 62.0.3
-//! or later. This crate is tested with 62.0.7. Add it as
-//! `tree-sitter = { package = "willbooster-tree-sitter", version = "62.0.7" }`.
+//! The parser uses ABI `0x57420019`, which requires [`willbooster-tree-sitter`] version 63.0.0
+//! or later. This crate is tested with 63.0.0. Add it as
+//! `tree-sitter = { package = "willbooster-tree-sitter", version = "63.0.0" }`.
 //!
 //! Typically, you will use the [`LANGUAGE`] constant to add this language to a
 //! tree-sitter [`Parser`], and then use the parser to parse some code:
@@ -18,7 +18,7 @@
 //! assert!(!tree.root_node().has_error());
 //! ```
 //!
-//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/62.0.7/tree_sitter/struct.Parser.html
+//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/63.0.0/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 //! [`willbooster-tree-sitter`]: https://crates.io/crates/willbooster-tree-sitter
 
