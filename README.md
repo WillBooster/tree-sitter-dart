@@ -161,9 +161,6 @@ After changing the grammar or `tree-sitter.json`, run `bun run generate` and com
 - tests that load the Wasm build with @willbooster/web-tree-sitter in Chromium (`test/e2e/browser.test.ts`) and in
   Cloudflare Workers with and without Node.js compatibility (`test/e2e/workers.test.ts`).
 
-The tests and `script/parse-examples` compile the parser into `.tmp/tree-sitter-lib` rather than the CLI's cache shared
-by every checkout.
-
 CI also runs these tests on Linux arm64, where the CLI compiles the parser and the scanner with the platform's
 C compiler as the crate does for its users, and fuzzes the parser with libFuzzer and sanitizers
 (`.github/workflows/robustness.yml`).
